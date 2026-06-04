@@ -1,4 +1,4 @@
-﻿import 'dart:ui';
+import 'dart:ui';
 
 class AppStrings {
   AppStrings._();
@@ -192,6 +192,33 @@ class AppStrings {
   static String get configureBionicBypass =>
       _isChinese ? '配置 Bionic Bypass' : 'Configure Bionic Bypass';
   static String get setupComplete => _isChinese ? '安装完成！' : 'Setup complete!';
+  static String get settingUpDirectories => _isChinese ? '正在设置目录...' : 'Setting up directories...';
+  static String get fixingPermissions => _isChinese ? '修复 rootfs 权限...' : 'Fixing rootfs permissions...';
+  static String get fetchingPackageData => _isChinese ? '正在连接服务器并更新软件列表...' : 'Connecting to mirrors and fetching package data...';
+  static String get updatingPackageLists => _isChinese ? '更新软件包列表...' : 'Updating package lists...';
+  static String get downloadingBasePackagesDetail => _isChinese ? '正在从镜像站下载基础组件 (此步需要网络)...' : 'Downloading base packages (this requires internet)...';
+  static String get installingBasePackagesDetail => _isChinese ? '下载完成，正在本地解压并配置环境...' : 'Download complete, installing and configuring...';
+  static String get checkingBuiltInUbuntu => _isChinese ? '检查内置 Ubuntu 环境...' : 'Checking for built-in Ubuntu environment...';
+  static String get extractingBuiltInUbuntu => _isChinese ? '解压内置 Ubuntu 环境 (离线)...' : 'Extracting built-in Ubuntu environment (Offline)...';
+  static String get preparingUbuntuFiles => _isChinese ? '准备 Ubuntu 文件' : 'Preparing Ubuntu files';
+  static String get downloadingUbuntuRootfs => _isChinese ? '下载 Ubuntu 根文件系统...' : 'Downloading Ubuntu rootfs...';
+  static String get extractingRootfsDetail => _isChinese ? '正在解压根文件系统 (这可能需要一些时间)...' : 'Extracting rootfs (this takes a while)...';
+  static String get preparingBuiltInNode => _isChinese ? '部署内置 Node.js (离线)...' : 'Deploying built-in Node.js (Offline)...';
+  static String get preparingNodeFiles => _isChinese ? '准备 Node.js 文件' : 'Preparing Node.js files';
+  static String get downloadingNodejs => _isChinese ? '正在下载 Node.js' : 'Downloading Node.js';
+  static String get extractingNodejsDetail => _isChinese ? '正在解压 Node.js...' : 'Extracting Node.js...';
+  static String get verifyingNodejsDetail => _isChinese ? '验证 Node.js 安装...' : 'Verifying Node.js...';
+  static String get installingOpenClawStep => _isChinese ? '正在安装 OpenClaw...' : 'Installing OpenClaw...';
+  static String get extractingBuiltInOpenClaw => _isChinese ? '解压内置 OpenClaw (离线)...' : 'Extracting built-in OpenClaw package...';
+  static String get installingOpenClawRegistry => _isChinese ? '从镜像源安装 OpenClaw (在线)...' : 'Installing OpenClaw from registry (Online)...';
+  static String get installingNineRouterStep => _isChinese ? '正在安装 9Router (CLIProxyAPI)...' : 'Installing 9Router (CLIProxyAPI)...';
+  static String get downloadingNineRouter => _isChinese ? '正在下载 9Router 二进制文件...' : 'Downloading 9Router binary...';
+  static String get creatingBinWrappersDetail => _isChinese ? '创建二进制命令包装器...' : 'Creating bin wrappers...';
+  static String get verifyingNineRouterStep => _isChinese ? '验证 9Router 安装...' : 'Verifying 9Router...';
+  static String get verifyingOpenClawStep => _isChinese ? '验证 OpenClaw 安装...' : 'Verifying OpenClaw...';
+  static String get setupCompleteReady => _isChinese ? '安装完成！网关已就绪。' : 'Setup complete! Ready to start the gateway.';
+  static String get downloadFailedCheckInternet => _isChinese ? '下载失败：请检查网络连接后重试。' : 'Download failed: Check your internet connection.';
+
   static String get configureApiKeys =>
       _isChinese ? '配置 API 密钥' : 'Configure API Keys';
   static String get beginSetup => _isChinese ? '开始安装' : 'Begin Setup';
@@ -246,6 +273,8 @@ class AppStrings {
       _isChinese ? '正在启动终端...' : 'Starting terminal...';
   static String get failedToStartTerminal =>
       _isChinese ? '启动终端失败' : 'Failed to start terminal';
+  static String processExited(int? code) =>
+      _isChinese ? '进程已退出，退出码：$code' : 'Process exited with code $code';
 
   static String get openClawOnboarding =>
       _isChinese ? 'OpenClaw 初始配置' : 'OpenClaw Onboarding';
@@ -261,6 +290,12 @@ class AppStrings {
 
   static String translateError(String error) {
     if (!_isChinese) return error;
+    if (error.contains('github.com') || error.contains('ls-remote') || error.contains('git')) {
+      return 'GitHub 连接失败：OpenClaw 有部分组件（如 libsignal-node）需要从 GitHub 下载源代码。请开启加速器或 VPN，并确保能正常访问 github.com 后重试。\n$error';
+    }
+    if (error.contains('npm error') || error.contains('npm ERR')) {
+      return 'NPM 安装失败：在下载 OpenClaw 组件时网络异常。请确保您的 VPN 已覆盖此应用，或稍后重试。\n$error';
+    }
     if (error.contains('Download failed') || error.contains('download')) {
       return '下载失败：请检查网络连接后重试。\n$error';
     }
@@ -340,16 +375,16 @@ class AppStrings {
   // Provider Detail
   static String get baseUrl => 'Base URL';
   static String get baseUrlHelper => _isChinese
-      ? 'CLIProxy 默认: http://127.0.0.1:18790/v1'
-      : 'CLIProxy default: http://127.0.0.1:18790/v1';
+      ? '9Router 默认: http://127.0.0.1:20128/v1'
+      : '9Router default: http://127.0.0.1:20128/v1';
 
   // AI Provider descriptions
   static String get providerAnthropicDesc => _isChinese
       ? 'Claude 系列模型，擅长推理和编程'
       : 'Claude models for advanced reasoning and coding';
   static String get providerCustomDesc => _isChinese
-      ? '任意 OpenAI 兼容 API（如 CLIProxy 18790 端口）'
-      : 'Any OpenAI-compatible API (e.g. CLIProxy on port 18790)';
+      ? '任意 OpenAI 兼容 API（如 9Router 20128 端口）'
+      : 'Any OpenAI-compatible API (e.g. 9Router on port 20128)';
   // CLIProxy Screen
   static String get cliProxyRunning => _isChinese ? '运行中' : 'Running';
   static String get cliProxyStopped => _isChinese ? '已停止' : 'Stopped';
@@ -374,8 +409,101 @@ class AppStrings {
   static String get cliProxyInstallBtn =>
       _isChinese ? '安装 CLIProxy' : 'Install CLIProxy';
   // 9Router
-  static String get nineRouterTerminal => _isChinese ? '9Router 终端' : '9Router Terminal';
-  static String get nineRouterTerminalSubtitle => _isChinese ? '启动免费 AI 账号代理服务' : 'Start free AI account proxy';
-  static String get nineRouterConsole => _isChinese ? '9Router 控制台' : '9Router Console';
-  static String get nineRouterConsoleSubtitle => _isChinese ? '打开 9Router Web 管理界面' : 'Open 9Router web dashboard';
+  static String get nineRouterTerminal =>
+      _isChinese ? '9Router 终端' : '9Router Terminal';
+  static String get nineRouterTerminalSubtitle =>
+      _isChinese ? '启动免费 AI 账号代理服务' : 'Start free AI account proxy';
+  static String get nineRouterConsole =>
+      _isChinese ? '9Router 控制台' : '9Router Console';
+  static String get nineRouterConsoleSubtitle =>
+      _isChinese ? '打开 9Router Web 管理界面' : 'Open 9Router web dashboard';
+  static String get nineRouterStarting =>
+      _isChinese ? '正在启动 9Router...' : 'Starting 9Router...';
+
+  static String footerBy(String author, String org) =>
+      _isChinese ? '作者：$author | $org' : 'by $author | $org';
+
+  // Settings system info labels
+  static String get nodejs => 'Node.js';
+  static String get openclaw => 'OpenClaw';
+  static String get goLang => _isChinese ? 'Go 语言' : 'Go (Golang)';
+  static String get homebrew => 'Homebrew';
+  static String get openssh => 'OpenSSH';
+  static String get aiGatewayVersion =>
+      _isChinese ? 'AI 网关 Android 版' : 'AI Gateway for Android';
+
+  // SSH Screen
+  static String get sshServerRunning =>
+      _isChinese ? 'SSH 服务运行中' : 'SSH server running';
+  static String get sshServerStopped =>
+      _isChinese ? 'SSH 服务已停止' : 'SSH server stopped';
+  static String get sshStartServer => _isChinese ? '启动服务' : 'Start Server';
+  static String get sshStopServer => _isChinese ? '停止服务' : 'Stop Server';
+  static String get sshSetPassword => _isChinese ? '设置密码' : 'Set Password';
+  static String get sshPasswordEmpty =>
+      _isChinese ? '密码不能为空' : 'Password cannot be empty';
+  static String get sshPasswordUpdated =>
+      _isChinese ? 'Root 密码已更新' : 'Root password updated';
+  static String get sshSetPasswordFailed =>
+      _isChinese ? '设置密码失败' : 'Failed to set password';
+  static String get sshNotInstalled =>
+      _isChinese ? '未安装 OpenSSH' : 'OpenSSH not installed';
+  static String get sshNotInstalledDesc => _isChinese
+      ? '请先在扩展包页面安装 OpenSSH。'
+      : 'Install the OpenSSH package first from the Packages screen.';
+  static String get sshOpenPackages => _isChinese ? '打开扩展包' : 'Open Packages';
+  static String get sshServiceControl =>
+      _isChinese ? '服务控制' : 'SERVICE CONTROL';
+  static String get sshRootPassword => _isChinese ? 'Root 密码' : 'ROOT PASSWORD';
+  static String get sshRootPasswordDesc => _isChinese
+      ? '设置 SSH 登录的 Root 密码。'
+      : 'Set the root password for SSH login.';
+  static String get sshConnectionInfo =>
+      _isChinese ? '连接信息' : 'CONNECTION INFO';
+  static String get sshConnectFrom =>
+      _isChinese ? '从其他设备连接：' : 'Connect from another device:';
+
+  // Packages Screen
+  static String get optionalPackagesTitle =>
+      _isChinese ? '可选扩展包' : 'Optional Packages';
+  static String get optionalPackagesDesc => _isChinese
+      ? '可安装到 Ubuntu 环境中的开发工具。'
+      : 'Development tools you can install inside the Ubuntu environment.';
+  static String get uninstall => _isChinese ? '卸载' : 'Uninstall';
+  static String get uninstallTitle => _isChinese ? '卸载' : 'Uninstall';
+  static String uninstallConfirmTitle(String name) =>
+      _isChinese ? '卸载 $name？' : 'Uninstall $name?';
+  static String uninstallConfirmContent(String name) => _isChinese
+      ? '这将从环境中移除 $name。'
+      : 'This will remove $name from the environment.';
+
+  // Web Dashboard Screen
+  static String get webDashboardTitle =>
+      _isChinese ? 'Web 控制台' : 'Web Dashboard';
+
+  // Configure Screen
+  static String get configureTitle =>
+      _isChinese ? 'OpenClaw 配置' : 'OpenClaw Configure';
+
+  // Open Link dialog
+  static String get openLink => _isChinese ? '打开链接' : 'Open Link';
+  static String get open => _isChinese ? '打开' : 'Open';
+
+  // 9Router webview
+  static String get nineRouterNotRunning =>
+      _isChinese ? '9Router 未运行' : '9Router is not running';
+  static String get nineRouterNotRunningDesc => _isChinese
+      ? '请先在"9Router 终端"中启动服务，然后返回此页面。'
+      : 'Please start the service in "9Router Terminal" first.';
+  // Config Explorer
+  static String get configExplorer => _isChinese ? '配置管理器' : 'Config Explorer';
+  static String get configExplorerSubtitle => _isChinese ? '直接修改底层核心文件' : 'Directly modify core files';
+  static String get fileEditor => _isChinese ? '文件编辑器' : 'File Editor';
+  static String get saveChanges => _isChinese ? '保存修改' : 'Save Changes';
+  static String get saveSuccess => _isChinese ? '保存成功' : 'Saved successfully';
+  static String get saveFailedText => _isChinese ? '保存失败' : 'Failed to save';
+  static String get loadingFiles => _isChinese ? '正在读取文件...' : 'Loading files...';
+  static String get emptyDirectory => _isChinese ? '暂无配置文件' : 'No config files found';
+  static String get versionHistory => _isChinese ? '历史版本' : 'Version History';
+  static String get restoreVersion => _isChinese ? '恢复此版本' : 'Restore Version';
 }

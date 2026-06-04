@@ -1,5 +1,5 @@
 import 'package:permission_handler/permission_handler.dart';
-import '../../models/node_frame.dart';
+import 'package:openclaw/models/node_frame.dart';
 
 abstract class CapabilityHandler {
   String get name;

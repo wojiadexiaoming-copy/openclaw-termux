@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import '../constants.dart';
-import '../models/node_frame.dart';
-import '../models/node_state.dart';
+import 'package:openclaw/constants.dart';
+import 'package:openclaw/models/node_frame.dart';
+import 'package:openclaw/models/node_state.dart';
 import 'native_bridge.dart';
 import 'node_identity_service.dart';
 import 'node_ws_service.dart';
@@ -263,7 +263,7 @@ class NodeService {
     ));
     _log('[NODE] Paired and connected');
 
-    // Send capabilities advertisement â€?include both 'capabilities' (legacy)
+    // Send capabilities advertisement ?include both 'capabilities' (legacy)
     // and 'commands' (matching the connect frame format) so the gateway can
     // discover node commands regardless of which field it checks (#56).
     final capabilities = _capabilityHandlers.keys.toList();

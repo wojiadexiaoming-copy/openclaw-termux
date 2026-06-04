@@ -166,7 +166,7 @@ class MainActivity : FlutterActivity() {
                     }
                 }
                 "isNineRouterServiceRunning" -> {
-                    result.success(NineRouterService.isRunning)
+                    result.success(NineRouterService.isProxyHealthy)
                 }
                 "startNodeService" -> {
                     try {

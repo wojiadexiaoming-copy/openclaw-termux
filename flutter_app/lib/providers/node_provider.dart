@@ -1,19 +1,19 @@
-import 'dart:async';
+ï»¿import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:permission_handler/permission_handler.dart';
-import '../models/gateway_state.dart';
-import '../models/node_state.dart';
-import '../services/capabilities/camera_capability.dart';
-import '../services/capabilities/canvas_capability.dart';
-import '../services/capabilities/flash_capability.dart';
-import '../services/capabilities/location_capability.dart';
-import '../services/capabilities/screen_capability.dart';
-import '../services/capabilities/sensor_capability.dart';
-import '../services/capabilities/serial_capability.dart';
-import '../services/capabilities/vibration_capability.dart';
-import '../services/native_bridge.dart';
-import '../services/node_service.dart';
-import '../services/preferences_service.dart';
+import 'package:openclaw/models/gateway_state.dart';
+import 'package:openclaw/models/node_state.dart';
+import 'package:openclaw/services/capabilities/camera_capability.dart';
+import 'package:openclaw/services/capabilities/canvas_capability.dart';
+import 'package:openclaw/services/capabilities/flash_capability.dart';
+import 'package:openclaw/services/capabilities/location_capability.dart';
+import 'package:openclaw/services/capabilities/screen_capability.dart';
+import 'package:openclaw/services/capabilities/sensor_capability.dart';
+import 'package:openclaw/services/capabilities/serial_capability.dart';
+import 'package:openclaw/services/capabilities/vibration_capability.dart';
+import 'package:openclaw/services/native_bridge.dart';
+import 'package:openclaw/services/node_service.dart';
+import 'package:openclaw/services/preferences_service.dart';
 
 
 class NodeProvider extends ChangeNotifier with WidgetsBindingObserver {
@@ -63,7 +63,7 @@ class NodeProvider extends ChangeNotifier with WidgetsBindingObserver {
         text = 'Node reconnecting...';
         break;
       case NodeStatus.error:
-        text = 'Node error â€?retrying';
+        text = 'Node error u{2014} retrying';
         break;
       default:
         return;
@@ -84,7 +84,7 @@ class NodeProvider extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  /// App returned to foreground â€?force connection health check.
+  /// App returned to foreground ï¿½?force connection health check.
   /// Dart timers freeze while backgrounded, so the watchdog and ping
   /// timers won't have fired.  We must check and reconnect manually.
   Future<void> _onAppResumed() async {
@@ -99,7 +99,7 @@ class NodeProvider extends ChangeNotifier with WidgetsBindingObserver {
     } catch (_) {}
 
     if (_state.isPaired && _nodeService.isConnectionStale) {
-      // WebSocket went stale while in background â€?force reconnect
+      // WebSocket went stale while in background ï¿½?force reconnect
       await _nodeService.disconnect();
       await _nodeService.connect();
     } else if (!_state.isPaired && !_state.isConnecting) {
@@ -111,7 +111,7 @@ class NodeProvider extends ChangeNotifier with WidgetsBindingObserver {
     _startWatchdog();
   }
 
-  /// App going to background â€?ensure the foreground service is running
+  /// App going to background ï¿½?ensure the foreground service is running
   /// so Android keeps our process alive.
   Future<void> _onAppPaused() async {
     if (_state.isDisabled) return;
@@ -254,10 +254,10 @@ class NodeProvider extends ChangeNotifier with WidgetsBindingObserver {
       } catch (_) {}
 
       if (!_state.isPaired && !_state.isConnecting) {
-        // Connection dropped â€?reconnect
+        // Connection dropped ï¿½?reconnect
         _nodeService.connect();
       } else if (_state.isPaired && _nodeService.isConnectionStale) {
-        // Connection appears alive but no data received â€?force reconnect
+        // Connection appears alive but no data received ï¿½?force reconnect
         _nodeService.disconnect().then((_) => _nodeService.connect());
       }
     });

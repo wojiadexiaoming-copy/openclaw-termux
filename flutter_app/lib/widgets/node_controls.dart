@@ -1,10 +1,10 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../app.dart';
-import '../l10n/app_strings.dart';
-import '../models/node_state.dart';
-import '../providers/node_provider.dart';
-import '../screens/node_screen.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/models/node_state.dart';
+import 'package:openclaw/providers/node_provider.dart';
+import 'package:openclaw/screens/node_screen.dart';
 
 class NodeControls extends StatelessWidget {
   const NodeControls({super.key});

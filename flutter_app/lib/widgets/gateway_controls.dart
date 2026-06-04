@@ -1,13 +1,13 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../app.dart';
-import '../constants.dart';
-import '../l10n/app_strings.dart';
-import '../models/gateway_state.dart';
-import '../providers/gateway_provider.dart';
-import '../screens/logs_screen.dart';
-import '../screens/web_dashboard_screen.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/constants.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/models/gateway_state.dart';
+import 'package:openclaw/providers/gateway_provider.dart';
+import 'package:openclaw/screens/logs_screen.dart';
+import 'package:openclaw/screens/web_dashboard_screen.dart';
 
 class GatewayControls extends StatelessWidget {
   const GatewayControls({super.key});

@@ -31,25 +31,7 @@ class AppConstants {
   static const String rootfsArmhf = '${ubuntuRootfsUrl}armhf.tar.gz';
   static const String rootfsAmd64 = '${ubuntuRootfsUrl}amd64.tar.gz';
 
-  // Node.js binary tarball â€?downloaded directly by Flutter, extracted by Java.
-  // Bypasses curl/gpg/NodeSource which fail inside proot.
   static const String nodeVersion = '22.14.0';
-  static const String nodeBaseUrl =
-      'https://nodejs.org/dist/v$nodeVersion/node-v$nodeVersion-linux-';
-
-  static String getNodeTarballUrl(String arch) {
-    switch (arch) {
-      case 'aarch64':
-        return '${nodeBaseUrl}arm64.tar.xz';
-      case 'arm':
-        return '${nodeBaseUrl}armv7l.tar.xz';
-      case 'x86_64':
-        return '${nodeBaseUrl}x64.tar.xz';
-      default:
-        return '${nodeBaseUrl}arm64.tar.xz';
-    }
-  }
-
   static const int healthCheckIntervalMs = 5000;
   static const int maxAutoRestarts = 5;
 
@@ -64,15 +46,33 @@ class AppConstants {
   static const String eventChannelName = 'com.nxg.openclawproot/gateway_logs';
 
   static String getRootfsUrl(String arch) {
+    // Current latest point release for Noble Numbat (24.04) on the server.
+    const baseUrl = 'https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.4-base-';
+    final suffix = arch == 'aarch64' ? 'arm64.tar.gz' : (arch == 'x86_64' ? 'amd64.tar.gz' : 'armhf.tar.gz');
+    return '$baseUrl$suffix';
+  }
+
+  static String getNodeTarballUrl(String arch) {
+    const nodeVer = '22.12.0';
+    final baseUrl = 'https://nodejs.org/dist/v$nodeVer/node-v$nodeVer-linux-';
     switch (arch) {
       case 'aarch64':
-        return rootfsArm64;
+        return '${baseUrl}arm64.tar.xz';
       case 'arm':
-        return rootfsArmhf;
+        return '${baseUrl}armv7l.tar.xz';
       case 'x86_64':
-        return rootfsAmd64;
+        return '${baseUrl}x64.tar.xz';
       default:
-        return rootfsArm64;
+        return '${baseUrl}arm64.tar.xz';
     }
+  }
+
+  static String getOpenClawUrl() {
+    return 'https://registry.npmjs.org/openclaw/-/openclaw-$version.tgz';
+  }
+
+  static String getNineRouterNpmUrl() {
+    // Official NPM tarball for decolua/9router
+    return 'https://registry.npmjs.org/9router/-/9router-0.3.69.tgz';
   }
 }

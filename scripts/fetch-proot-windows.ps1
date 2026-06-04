@@ -3,16 +3,31 @@
 
 $TERMUX_REPO = "https://packages.termux.dev/apt/termux-main"
 $SCRIPT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
-$JNILIBS_DIR = "$SCRIPT_DIR\..\flutter_app\android\app\jniLibs"
+$JNILIBS_DIR = "$SCRIPT_DIR\..\flutter_app\android\app\src\main\jniLibs"
 $TMP_DIR = "$env:TEMP\proot-fetch-$(Get-Random)"
 New-Item -ItemType Directory -Force -Path $TMP_DIR | Out-Null
 
-$env:HTTPS_PROXY = "http://127.0.0.1:7897"
-$env:HTTP_PROXY  = "http://127.0.0.1:7897"
+# Proxy: use environment variable if set, otherwise skip
+$PROXY = if ($env:HTTPS_PROXY) { $env:HTTPS_PROXY } elseif ($env:HTTP_PROXY) { $env:HTTP_PROXY } else { $null }
+if ($PROXY) {
+    Write-Host "Using proxy: $PROXY"
+    $env:HTTPS_PROXY = $PROXY
+    $env:HTTP_PROXY  = $PROXY
+}
+
+# Find 7-Zip: check common locations and PATH
+$7z = Get-Command "7z" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+if (-not $7z) {
+    foreach ($path in @("C:\Program Files\7-Zip\7z.exe", "C:\Program Files (x86)\7-Zip\7z.exe")) {
+        if (Test-Path $path) { $7z = $path; break }
+    }
+}
 
 function Get-TermuxPkgUrl($arch, $pkgName) {
     $indexUrl = "$TERMUX_REPO/dists/stable/main/binary-$arch/Packages"
-    $index = (Invoke-WebRequest -Uri $indexUrl -UseBasicParsing -Proxy "http://127.0.0.1:7897").Content
+    $iwrArgs = @{ Uri = $indexUrl; UseBasicParsing = $true }
+    if ($PROXY) { $iwrArgs.Proxy = $PROXY }
+    $index = (Invoke-WebRequest @iwrArgs).Content
     $lines = $index -split "`n"
     $inPkg = $false
     foreach ($line in $lines) {
@@ -27,10 +42,7 @@ function Get-TermuxPkgUrl($arch, $pkgName) {
 
 function Extract-Deb($debPath, $outDir) {
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-    # .deb 是 ar 格式，用 7-Zip 或手动解析
-    # 尝试用 7-Zip
-    $7z = "C:\Program Files\7-Zip\7z.exe"
-    if (Test-Path $7z) {
+    if ($7z -and (Test-Path $7z)) {
         & $7z e $debPath -o"$outDir" "data.tar*" -y | Out-Null
         $dataTar = Get-ChildItem $outDir -Filter "data.tar*" | Select-Object -First 1
         if ($dataTar) {
@@ -59,7 +71,9 @@ foreach ($abi in $abis) {
     if (-not $prootUrl) { Write-Host "  proot package not found" -ForegroundColor Red; continue }
 
     $prootDeb = "$TMP_DIR\proot-$debArch.deb"
-    Invoke-WebRequest -Uri $prootUrl -OutFile $prootDeb -UseBasicParsing -Proxy "http://127.0.0.1:7897"
+    $iwrArgs = @{ Uri = $prootUrl; OutFile = $prootDeb; UseBasicParsing = $true }
+    if ($PROXY) { $iwrArgs.Proxy = $PROXY }
+    Invoke-WebRequest @iwrArgs
     Extract-Deb $prootDeb "$TMP_DIR\proot-$debArch"
 
     Write-Host "[$jniAbi] Fetching libtalloc..." -ForegroundColor Cyan
@@ -67,7 +81,9 @@ foreach ($abi in $abis) {
     if (-not $tallocUrl) { Write-Host "  libtalloc package not found" -ForegroundColor Red; continue }
 
     $tallocDeb = "$TMP_DIR\talloc-$debArch.deb"
-    Invoke-WebRequest -Uri $tallocUrl -OutFile $tallocDeb -UseBasicParsing -Proxy "http://127.0.0.1:7897"
+    $iwrArgs = @{ Uri = $tallocUrl; OutFile = $tallocDeb; UseBasicParsing = $true }
+    if ($PROXY) { $iwrArgs.Proxy = $PROXY }
+    Invoke-WebRequest @iwrArgs
     Extract-Deb $tallocDeb "$TMP_DIR\talloc-$debArch"
 
     # 复制 proot 二进制

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import '../constants.dart';
-import '../services/preferences_service.dart';
+import 'package:openclaw/constants.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/services/preferences_service.dart';
 
 class WebDashboardScreen extends StatefulWidget {
   final String? url;
@@ -58,7 +59,7 @@ class _WebDashboardScreenState extends State<WebDashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Web Dashboard'),
+        title: Text(AppStrings.webDashboardTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -101,7 +102,7 @@ class _WebDashboardScreenState extends State<WebDashboardScreen> {
                         _controller.reload();
                       },
                       icon: const Icon(Icons.refresh),
-                      label: const Text('Retry'),
+                      label: Text(AppStrings.retry),
                     ),
                   ],
                 ),
@@ -109,8 +110,7 @@ class _WebDashboardScreenState extends State<WebDashboardScreen> {
             )
           else
             WebViewWidget(controller: _controller),
-          if (_loading)
-            const LinearProgressIndicator(),
+          if (_loading) const LinearProgressIndicator(),
         ],
       ),
     );

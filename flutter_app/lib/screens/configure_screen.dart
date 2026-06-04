@@ -5,10 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:xterm/xterm.dart';
 import 'package:flutter_pty/flutter_pty.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../services/native_bridge.dart';
-import '../services/screenshot_service.dart';
-import '../services/terminal_service.dart';
-import '../widgets/terminal_toolbar.dart';
+import 'package:openclaw/services/native_bridge.dart';
+import 'package:openclaw/services/screenshot_service.dart';
+import 'package:openclaw/services/terminal_service.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/widgets/terminal_toolbar.dart';
 
 /// Runs `openclaw configure` in a terminal so the user can manage
 /// gateway settings. Accessible from the dashboard.
@@ -60,8 +61,12 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
     _pty = null;
     try {
       // Ensure dirs + resolv.conf exist before proot starts (#40).
-      try { await NativeBridge.setupDirs(); } catch (_) {}
-      try { await NativeBridge.writeResolv(); } catch (_) {}
+      try {
+        await NativeBridge.setupDirs();
+      } catch (_) {}
+      try {
+        await NativeBridge.writeResolv();
+      } catch (_) {}
       try {
         final filesDir = await NativeBridge.getFilesDir();
         const resolvContent = 'nameserver 8.8.8.8\nnameserver 8.8.4.4\n';
@@ -88,12 +93,13 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
       configureArgs.removeLast(); // remove '-l'
       configureArgs.removeLast(); // remove '/bin/bash'
       configureArgs.addAll([
-        '/bin/bash', '-lc',
+        '/bin/bash',
+        '-lc',
         'echo "=== OpenClaw Configure ===" && '
-        'echo "Manage your gateway settings." && '
-        'echo "" && '
-        'openclaw configure; '
-        'echo "" && echo "Configuration complete! You can close this screen."',
+            'echo "Manage your gateway settings." && '
+            'echo "" && '
+            'openclaw configure; '
+            'echo "" && echo "Configuration complete! You can close this screen."',
       ]);
 
       _pty = Pty.start(
@@ -174,7 +180,8 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
   }
 
   String? _extractUrl(String text) {
-    final clean = text.replaceAll(_boxDrawing, '').replaceAll(RegExp(r'\s+'), '');
+    final clean =
+        text.replaceAll(_boxDrawing, '').replaceAll(RegExp(r'\s+'), '');
     final parts = clean.split(RegExp(r'(?=https?://)'));
     String? best;
     for (final part in parts) {
@@ -199,10 +206,10 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
     if (url != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Copied to clipboard'),
+          content: Text(AppStrings.copied),
           duration: const Duration(seconds: 3),
           action: SnackBarAction(
-            label: 'Open',
+            label: AppStrings.open,
             onPressed: () {
               final uri = Uri.tryParse(url);
               if (uri != null) {
@@ -214,9 +221,9 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Copied to clipboard'),
-          duration: Duration(seconds: 1),
+        SnackBar(
+          content: Text(AppStrings.copied),
+          duration: const Duration(seconds: 1),
         ),
       );
     }
@@ -235,9 +242,9 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
       }
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('No URL found in selection'),
-        duration: Duration(seconds: 1),
+      SnackBar(
+        content: Text(AppStrings.noUrlFound),
+        duration: const Duration(seconds: 1),
       ),
     );
   }
@@ -250,13 +257,14 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
   }
 
   Future<void> _takeScreenshot() async {
-    final path = await ScreenshotService.capture(_screenshotKey, prefix: 'configure');
+    final path =
+        await ScreenshotService.capture(_screenshotKey, prefix: 'configure');
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(path != null
-            ? 'Screenshot saved: ${path.split('/').last}'
-            : 'Failed to capture screenshot'),
+            ? '${AppStrings.isChinese ? '截图已保存' : 'Screenshot saved'}: ${path.split('/').last}'
+            : (AppStrings.isChinese ? '截图失败' : 'Failed to capture screenshot')),
       ),
     );
   }
@@ -265,7 +273,7 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('OpenClaw Configure'),
+        title: Text(AppStrings.configureTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
@@ -274,22 +282,22 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.camera_alt_outlined),
-            tooltip: 'Screenshot',
+            tooltip: AppStrings.screenshot,
             onPressed: _takeScreenshot,
           ),
           IconButton(
             icon: const Icon(Icons.copy),
-            tooltip: 'Copy',
+            tooltip: AppStrings.copy,
             onPressed: _copySelection,
           ),
           IconButton(
             icon: const Icon(Icons.open_in_browser),
-            tooltip: 'Open URL',
+            tooltip: AppStrings.openUrl,
             onPressed: _openSelection,
           ),
           IconButton(
             icon: const Icon(Icons.paste),
-            tooltip: 'Paste',
+            tooltip: AppStrings.paste,
             onPressed: _paste,
           ),
         ],
@@ -297,7 +305,7 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
       body: Column(
         children: [
           if (_loading)
-            Expanded(
+            const Expanded(
               child: Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -326,7 +334,8 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
                       Text(
                         _error!,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.error),
                       ),
                       const SizedBox(height: 16),
                       FilledButton.icon(

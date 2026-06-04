@@ -1,12 +1,12 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../app.dart';
-import '../l10n/app_strings.dart';
-import '../providers/gateway_provider.dart';
-import '../services/screenshot_service.dart';
-import '../utils/log_parser.dart';
-import '../utils/responsive.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/providers/gateway_provider.dart';
+import 'package:openclaw/services/screenshot_service.dart';
+import 'package:openclaw/utils/log_parser.dart';
+import 'package:openclaw/utils/responsive.dart';
 
 class LogsScreen extends StatefulWidget {
   const LogsScreen({super.key});
@@ -267,7 +267,9 @@ class _LogsScreenState extends State<LogsScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(path != null ? '截图已保存: ${path.split('/').last}' : '截图失败'),
+        content: Text(path != null
+            ? '${AppStrings.isChinese ? '截图已保存' : 'Screenshot saved'}: ${path.split('/').last}'
+            : (AppStrings.isChinese ? '截图失败' : 'Failed to capture screenshot')),
       ),
     );
   }

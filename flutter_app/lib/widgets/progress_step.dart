@@ -1,5 +1,5 @@
 ﻿import 'package:flutter/material.dart';
-import '../app.dart';
+import 'package:openclaw/app.dart';
 
 class ProgressStep extends StatelessWidget {
   final int stepNumber;
@@ -9,7 +9,7 @@ class ProgressStep extends StatelessWidget {
   final bool hasError;
   final double? progress;
 
-  ProgressStep({
+  const ProgressStep({
     super.key,
     required this.stepNumber,
     required this.label,
@@ -36,7 +36,8 @@ class ProgressStep extends StatelessWidget {
       circleColor = theme.colorScheme.primary;
       // Use indeterminate (spinning) when progress is 0 so the UI doesn't
       // appear frozen during long-running steps (#83).
-      final effectiveProgress = (progress != null && progress! > 0.0) ? progress : null;
+      final effectiveProgress =
+          (progress != null && progress! > 0.0) ? progress : null;
       circleChild = SizedBox(
         width: 16,
         height: 16,

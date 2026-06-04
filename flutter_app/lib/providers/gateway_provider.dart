@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import '../models/gateway_state.dart';
-import '../services/gateway_service.dart' as svc;
+import 'package:openclaw/models/gateway_state.dart';
+import 'package:openclaw/services/gateway_service.dart' as svc;
 
 class GatewayProvider extends ChangeNotifier {
   final svc.GatewayService _gatewayService = svc.GatewayService();

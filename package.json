@@ -21,7 +21,10 @@
     "ai",
     "gateway",
     "gemini",
-    "claude"
+    "claude",
+    "proot-distro",
+    "ubuntu",
+    "bionic-bypass"
   ],
   "author": "Mithun Gowda B <mithungowda.b7411@gmail.com>",
   "license": "MIT",
@@ -34,17 +37,21 @@
     "url": "https://github.com/mithun50/openclaw-termux/issues"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=18.0.0"
   },
   "os": [
     "android",
     "linux"
   ],
-  "dependencies": {
-    "chalk": "^5.3.0",
-    "inquirer": "^9.2.12",
-    "ora": "^7.0.1"
-  },
+  "files": [
+    "bin/",
+    "lib/",
+    "assets/",
+    "*.deb",
+    "LICENSE",
+    "README.md"
+  ],
+  "dependencies": {},
   "devDependencies": {
     "@eslint/js": "^9.17.0",
     "eslint": "^9.17.0",

@@ -1,5 +1,5 @@
 import 'dart:io';
-import '../models/optional_package.dart';
+import 'package:openclaw/models/optional_package.dart';
 import 'native_bridge.dart';
 
 /// Manages SSH server via a native foreground service.

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import '../models/setup_state.dart';
-import '../services/bootstrap_service.dart';
+import 'package:openclaw/models/setup_state.dart';
+import 'package:openclaw/services/bootstrap_service.dart';
 
 class SetupProvider extends ChangeNotifier {
   final BootstrapService _bootstrapService = BootstrapService();

@@ -1,7 +1,8 @@
 ﻿import 'package:flutter/material.dart';
-import '../app.dart';
-import '../models/optional_package.dart';
-import '../services/package_service.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/models/optional_package.dart';
+import 'package:openclaw/services/package_service.dart';
 import 'package_install_screen.dart';
 
 /// Lists all optional packages with install/uninstall actions.
@@ -53,21 +54,19 @@ class _PackagesScreenState extends State<PackagesScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Uninstall ${package.name}?'),
-        content: Text(
-          'This will remove ${package.name} from the environment.',
-        ),
+        title: Text(AppStrings.uninstallConfirmTitle(package.name)),
+        content: Text(AppStrings.uninstallConfirmContent(package.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(AppStrings.cancel),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               _navigateToInstall(package, isUninstall: true);
             },
-            child: const Text('Uninstall'),
+            child: Text(AppStrings.uninstall),
           ),
         ],
       ),
@@ -80,14 +79,14 @@ class _PackagesScreenState extends State<PackagesScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Optional Packages')),
+      appBar: AppBar(title: Text(AppStrings.optionalPackagesTitle)),
       body: _loading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 Text(
-                  'Development tools you can install inside the Ubuntu environment.',
+                  AppStrings.optionalPackagesDesc,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -100,7 +99,8 @@ class _PackagesScreenState extends State<PackagesScreen> {
     );
   }
 
-  Widget _buildPackageCard(ThemeData theme, OptionalPackage package, bool isDark) {
+  Widget _buildPackageCard(
+      ThemeData theme, OptionalPackage package, bool isDark) {
     final installed = _statuses[package.id] ?? false;
     final iconBg = isDark ? AppColors.darkSurfaceAlt : const Color(0xFFF3F4F6);
 
@@ -117,7 +117,8 @@ class _PackagesScreenState extends State<PackagesScreen> {
                 color: iconBg,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(package.icon, color: theme.colorScheme.onSurfaceVariant),
+              child:
+                  Icon(package.icon, color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -144,7 +145,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            'Installed',
+                            AppStrings.installed,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: AppColors.statusGreen,
                               fontWeight: FontWeight.w600,
@@ -175,11 +176,11 @@ class _PackagesScreenState extends State<PackagesScreen> {
             installed
                 ? OutlinedButton(
                     onPressed: () => _confirmUninstall(package),
-                    child: const Text('Uninstall'),
+                    child: Text(AppStrings.uninstall),
                   )
                 : FilledButton(
                     onPressed: () => _navigateToInstall(package),
-                    child: const Text('Install'),
+                    child: Text(AppStrings.install),
                   ),
           ],
         ),

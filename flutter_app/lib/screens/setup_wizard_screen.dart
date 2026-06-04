@@ -1,14 +1,14 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../app.dart';
-import '../constants.dart';
-import '../l10n/app_strings.dart';
-import '../models/setup_state.dart';
-import '../models/optional_package.dart';
-import '../providers/setup_provider.dart';
-import '../services/package_service.dart';
-import '../utils/responsive.dart';
-import '../widgets/progress_step.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/constants.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/models/setup_state.dart';
+import 'package:openclaw/models/optional_package.dart';
+import 'package:openclaw/providers/setup_provider.dart';
+import 'package:openclaw/services/package_service.dart';
+import 'package:openclaw/utils/responsive.dart';
+import 'package:openclaw/widgets/progress_step.dart';
 import 'onboarding_screen.dart';
 import 'package_install_screen.dart';
 
@@ -97,8 +97,10 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
                               Expanded(
                                 child: SingleChildScrollView(
                                   child: Text(
-                                    AppStrings.translateError(
-                                        state.error ?? 'Unknown error'),
+                                    AppStrings.translateError(state.error ??
+                                        (AppStrings.isChinese
+                                            ? '未知错误'
+                                            : 'Unknown error')),
                                     style: TextStyle(
                                         color:
                                             theme.colorScheme.onErrorContainer),
@@ -150,7 +152,8 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
                     const SizedBox(height: 16),
                     Center(
                       child: Text(
-                        'by ${AppConstants.authorName} | ${AppConstants.orgName}',
+                        AppStrings.footerBy(
+                            AppConstants.authorName, AppConstants.orgName),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

@@ -1,15 +1,15 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:xterm/xterm.dart';
 import 'package:flutter_pty/flutter_pty.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../l10n/app_strings.dart';
-import '../services/native_bridge.dart';
-import '../services/screenshot_service.dart';
-import '../services/terminal_service.dart';
-import '../widgets/terminal_toolbar.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/services/native_bridge.dart';
+import 'package:openclaw/services/screenshot_service.dart';
+import 'package:openclaw/services/terminal_service.dart';
+import 'package:openclaw/widgets/terminal_toolbar.dart';
 
 class TerminalScreen extends StatefulWidget {
   const TerminalScreen({super.key});
@@ -28,6 +28,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
   final _altNotifier = ValueNotifier<bool>(false);
   final _screenshotKey = GlobalKey();
   static final _anyUrlRegex = RegExp(r'https?://[^\s<>\[\]"' "'" r'\)]+');
+
   /// Box-drawing and other TUI characters that break URLs when copied
   static final _boxDrawing = RegExp(r'[│┤├┬┴┼╮╯╰╭─╌╴╶┌┐└┘◇◆]+');
 
@@ -46,7 +47,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
   @override
   void initState() {
     super.initState();
-    _terminal = Terminal(maxLines: 10000);
+    _terminal = Terminal(maxLines: 2000); // 降低以节省内存
     _controller = TerminalController();
     NativeBridge.startTerminalService();
     // Defer PTY start until after the first frame so TerminalView has been
@@ -62,8 +63,12 @@ class _TerminalScreenState extends State<TerminalScreen> {
     _pty = null;
     try {
       // Ensure dirs + resolv.conf exist before proot starts (#40).
-      try { await NativeBridge.setupDirs(); } catch (_) {}
-      try { await NativeBridge.writeResolv(); } catch (_) {}
+      try {
+        await NativeBridge.setupDirs();
+      } catch (_) {}
+      try {
+        await NativeBridge.writeResolv();
+      } catch (_) {}
       try {
         final filesDir = await NativeBridge.getFilesDir();
         const resolvContent = 'nameserver 8.8.8.8\nnameserver 8.8.4.4\n';
@@ -100,7 +105,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
       });
 
       _pty!.exitCode.then((code) {
-        _terminal.write('\r\n[Process exited with code $code]\r\n');
+        _terminal.write('\r\n[${AppStrings.processExited(code)}]\r\n');
       });
 
       _terminal.onOutput = (data) {
@@ -108,14 +113,14 @@ class _TerminalScreenState extends State<TerminalScreen> {
         if (_ctrlNotifier.value && data.length == 1) {
           final code = data.toLowerCase().codeUnitAt(0);
           if (code >= 97 && code <= 122) {
-            // Ctrl+a-z �?bytes 1-26
+            // Ctrl+a-z → bytes 1-26
             _pty?.write(Uint8List.fromList([code - 96]));
             _ctrlNotifier.value = false;
             return;
           }
         }
         if (_altNotifier.value && data.isNotEmpty) {
-          // Alt+key �?ESC + key
+          // Alt+key → ESC + key
           _pty?.write(utf8.encode('\x1b$data'));
           _altNotifier.value = false;
           return;
@@ -127,8 +132,10 @@ class _TerminalScreenState extends State<TerminalScreen> {
         _pty?.resize(h, w);
       };
 
+      if (!mounted) return;
       setState(() => _loading = false);
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _loading = false;
         _error = 'Failed to start terminal: $e';
@@ -168,7 +175,8 @@ class _TerminalScreenState extends State<TerminalScreen> {
   /// chars and rejoining lines, but splitting on `http` boundaries
   /// so concatenated URLs don't merge into one.
   String? _extractUrl(String text) {
-    final clean = text.replaceAll(_boxDrawing, '').replaceAll(RegExp(r'\s+'), '');
+    final clean =
+        text.replaceAll(_boxDrawing, '').replaceAll(RegExp(r'\s+'), '');
     // Split before each http(s):// so concatenated URLs become separate
     final parts = clean.split(RegExp(r'(?=https?://)'));
     // Return the longest URL match (token URLs are longest)
@@ -199,7 +207,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
           content: Text(AppStrings.copied),
           duration: const Duration(seconds: 3),
           action: SnackBarAction(
-            label: '打开',
+            label: AppStrings.openUrl,
             onPressed: () {
               final uri = Uri.tryParse(url);
               if (uri != null) {
@@ -227,7 +235,9 @@ class _TerminalScreenState extends State<TerminalScreen> {
     if (url != null) {
       final uri = Uri.tryParse(url);
       if (uri != null) {
-        launchUrl(uri, mode: LaunchMode.externalApplication);
+        try {
+          launchUrl(uri, mode: LaunchMode.externalApplication);
+        } catch (_) {}
         return;
       }
     }
@@ -252,8 +262,10 @@ class _TerminalScreenState extends State<TerminalScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(path != null
-            ? '截图已保�? ${path.split('/').last}'
-            : '截图失败'),
+            ? (AppStrings.isChinese
+                ? '截图已保存: ${path.split('/').last}'
+                : 'Screenshot saved: ${path.split('/').last}')
+            : (AppStrings.isChinese ? '截图失败' : 'Failed to capture screenshot')),
       ),
     );
   }
@@ -298,7 +310,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
     final shouldOpen = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Open Link'),
+        title: Text(AppStrings.openLink),
         content: Text(url),
         actions: [
           TextButton(
@@ -320,14 +332,22 @@ class _TerminalScreenState extends State<TerminalScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('打开'),
+            child: Text(AppStrings.openUrl),
           ),
         ],
       ),
     );
 
     if (shouldOpen == true) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      try {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to open link: $e')),
+          );
+        }
+      }
     }
   }
 
@@ -381,8 +401,8 @@ class _TerminalScreenState extends State<TerminalScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
             Text(AppStrings.startingTerminal),
           ],
         ),
@@ -451,5 +471,4 @@ class _TerminalScreenState extends State<TerminalScreen> {
       ],
     );
   }
-
 }

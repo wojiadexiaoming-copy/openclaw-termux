@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 /// Metadata for an AI model provider that can be configured
 /// to power the OpenClaw gateway.
@@ -26,7 +26,7 @@ class AiProvider {
   static const anthropic = AiProvider(
     id: 'anthropic',
     name: 'Anthropic',
-    description: 'Claude models �?advanced reasoning and coding',
+    description: 'Claude models — advanced reasoning and coding',
     icon: Icons.psychology,
     color: Color(0xFFD97706),
     baseUrl: 'https://api.anthropic.com/v1',
@@ -136,10 +136,10 @@ class AiProvider {
   static const custom = AiProvider(
     id: 'custom',
     name: 'Custom / CLIProxy',
-    description: 'Any OpenAI-compatible API (e.g. CLIProxy on port 18790)',
+    description: 'Any OpenAI-compatible API (e.g. 9Router on port 20128)',
     icon: Icons.tune,
     color: Color(0xFF8B5CF6),
-    baseUrl: 'http://127.0.0.1:18790/v1',
+    baseUrl: 'http://127.0.0.1:20128/v1',
     defaultModels: [
       'claude-sonnet-4-20250514',
       'gemini-2.5-pro',

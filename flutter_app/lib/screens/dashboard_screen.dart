@@ -1,13 +1,13 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../constants.dart';
-import '../l10n/app_strings.dart';
-import '../providers/gateway_provider.dart';
-import '../providers/node_provider.dart';
-import '../utils/responsive.dart';
-import '../widgets/gateway_controls.dart';
-import '../widgets/status_card.dart';
+import 'package:openclaw/constants.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/providers/gateway_provider.dart';
+import 'package:openclaw/providers/node_provider.dart';
+import 'package:openclaw/utils/responsive.dart';
+import 'package:openclaw/widgets/gateway_controls.dart';
+import 'package:openclaw/widgets/status_card.dart';
 import 'node_screen.dart';
 import 'configure_screen.dart';
 import 'onboarding_screen.dart';
@@ -76,7 +76,8 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'by ${AppConstants.authorName} | ${AppConstants.orgName}',
+                      AppStrings.footerBy(
+                          AppConstants.authorName, AppConstants.orgName),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -161,7 +162,7 @@ class DashboardScreen extends StatelessWidget {
                 const Icon(Icons.chevron_right),
               ],
             ),
-            onTap: provider.state.isRunning
+            onTap: (provider.state.isRunning && url != null)
                 ? () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => WebDashboardScreen(url: url),
@@ -172,10 +173,8 @@ class DashboardScreen extends StatelessWidget {
         },
       ),
       StatusCard(
-        title: AppStrings.isChinese ? '9Router 终端' : '9Router Terminal',
-        subtitle: AppStrings.isChinese
-            ? '启动免费 AI 账号代理服务'
-            : 'Start free AI account proxy',
+        title: AppStrings.nineRouterTerminal,
+        subtitle: AppStrings.nineRouterTerminalSubtitle,
         icon: Icons.swap_horiz,
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context).push(
@@ -183,9 +182,8 @@ class DashboardScreen extends StatelessWidget {
         ),
       ),
       StatusCard(
-        title: AppStrings.isChinese ? '9Router 控制台' : '9Router Console',
-        subtitle:
-            AppStrings.isChinese ? '打开 Web 管理界面' : 'Open web management UI',
+        title: AppStrings.nineRouterConsole,
+        subtitle: AppStrings.nineRouterConsoleSubtitle,
         icon: Icons.dashboard_customize,
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context).push(

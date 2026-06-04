@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_pty/flutter_pty.dart';
-import '../app.dart';
+import 'package:openclaw/app.dart';
 
 /// Termux-style extra keys toolbar for terminal screens.
 /// Provides ESC, CTRL, ALT, TAB, arrows, and common special characters.
@@ -54,7 +54,7 @@ class _TerminalToolbarState extends State<TerminalToolbar> {
     if (_ctrlActive) {
       widget.ctrlNotifier.value = false;
 
-      // Ctrl+a-z â†?bytes 1-26
+      // Ctrl+a-z ?bytes 1-26
       if (data.length == 1) {
         final code = data.toLowerCase().codeUnitAt(0);
         if (code >= 97 && code <= 122) {

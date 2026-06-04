@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:xterm/xterm.dart';
 import 'package:flutter_pty/flutter_pty.dart';
-import '../models/optional_package.dart';
-import '../services/native_bridge.dart';
-import '../services/screenshot_service.dart';
-import '../services/terminal_service.dart';
-import '../widgets/terminal_toolbar.dart';
+import 'package:openclaw/models/optional_package.dart';
+import 'package:openclaw/services/native_bridge.dart';
+import 'package:openclaw/services/screenshot_service.dart';
+import 'package:openclaw/services/terminal_service.dart';
+import 'package:openclaw/widgets/terminal_toolbar.dart';
 
 /// Runs an install or uninstall command for an [OptionalPackage] inside proot.
 /// Follows the same terminal pattern as [OnboardingScreen].
@@ -65,8 +65,12 @@ class _PackageInstallScreenState extends State<PackageInstallScreen> {
     _pty = null;
     try {
       // Ensure dirs + resolv.conf exist before proot starts (#40).
-      try { await NativeBridge.setupDirs(); } catch (_) {}
-      try { await NativeBridge.writeResolv(); } catch (_) {}
+      try {
+        await NativeBridge.setupDirs();
+      } catch (_) {}
+      try {
+        await NativeBridge.writeResolv();
+      } catch (_) {}
       try {
         final filesDir = await NativeBridge.getFilesDir();
         const resolvContent = 'nameserver 8.8.8.8\nnameserver 8.8.4.4\n';
@@ -165,7 +169,8 @@ class _PackageInstallScreenState extends State<PackageInstallScreen> {
   }
 
   Future<void> _takeScreenshot() async {
-    final path = await ScreenshotService.capture(_screenshotKey, prefix: 'package');
+    final path =
+        await ScreenshotService.capture(_screenshotKey, prefix: 'package');
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -210,7 +215,7 @@ class _PackageInstallScreenState extends State<PackageInstallScreen> {
       body: Column(
         children: [
           if (_loading)
-            Expanded(
+            const Expanded(
               child: Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

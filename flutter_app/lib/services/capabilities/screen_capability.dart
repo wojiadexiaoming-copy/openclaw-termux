@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import '../../models/node_frame.dart';
-import '../native_bridge.dart';
+import 'package:openclaw/models/node_frame.dart';
+import 'package:openclaw/services/native_bridge.dart';
 import 'capability_handler.dart';
 
 class ScreenCapability extends CapabilityHandler {

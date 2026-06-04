@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import '../constants.dart';
+import 'package:openclaw/constants.dart';
 
 class NativeBridge {
   static const _channel = MethodChannel(AppConstants.channelName);

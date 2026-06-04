@@ -1,11 +1,11 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../app.dart';
-import '../l10n/app_strings.dart';
-import '../providers/node_provider.dart';
-import '../services/preferences_service.dart';
-import '../utils/responsive.dart';
-import '../widgets/node_controls.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/providers/node_provider.dart';
+import 'package:openclaw/services/preferences_service.dart';
+import 'package:openclaw/utils/responsive.dart';
+import 'package:openclaw/widgets/node_controls.dart';
 
 class NodeScreen extends StatefulWidget {
   const NodeScreen({super.key});

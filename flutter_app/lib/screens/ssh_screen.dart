@@ -1,7 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../app.dart';
-import '../services/ssh_service.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/services/ssh_service.dart';
 import 'packages_screen.dart';
 
 /// SSH server management screen �?start/stop sshd, set password, show connection info.
@@ -37,25 +38,34 @@ class _SshScreenState extends State<SshScreen> {
   }
 
   Future<void> _refresh() async {
-    final installed = await SshService.isInstalled();
-    bool running = false;
-    List<String> ips = [];
-    if (installed) {
-      running = await SshService.isSshdRunning();
-      // Always fetch IPs so user can see them before starting
-      ips = await SshService.getIpAddresses();
-      if (running) {
-        final port = await SshService.getPort();
-        if (mounted) _portController.text = port.toString();
+    try {
+      final installed = await SshService.isInstalled();
+      bool running = false;
+      List<String> ips = [];
+      if (installed) {
+        running = await SshService.isSshdRunning();
+        // Always fetch IPs so user can see them before starting
+        ips = await SshService.getIpAddresses();
+        if (running) {
+          final port = await SshService.getPort();
+          if (mounted) _portController.text = port.toString();
+        }
       }
-    }
-    if (mounted) {
-      setState(() {
-        _installed = installed;
-        _running = running;
-        _ips = ips;
-        _loading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _installed = installed;
+          _running = running;
+          _ips = ips;
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error loading SSH status: $e')),
+        );
+      }
     }
   }
 
@@ -88,7 +98,7 @@ class _SshScreenState extends State<SshScreen> {
     final password = _passwordController.text;
     if (password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password cannot be empty')),
+        SnackBar(content: Text(AppStrings.sshPasswordEmpty)),
       );
       return;
     }
@@ -98,13 +108,13 @@ class _SshScreenState extends State<SshScreen> {
       if (mounted) {
         _passwordController.clear();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Root password updated')),
+          SnackBar(content: Text(AppStrings.sshPasswordUpdated)),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to set password: $e')),
+          SnackBar(content: Text('${AppStrings.sshSetPasswordFailed}: $e')),
         );
       }
     } finally {
@@ -114,9 +124,11 @@ class _SshScreenState extends State<SshScreen> {
 
   void _copyToClipboard(String text) {
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Copied to clipboard')),
-    );
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.copied)),
+      );
+    }
   }
 
   @override
@@ -125,9 +137,9 @@ class _SshScreenState extends State<SshScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('SSH Access')),
+      appBar: AppBar(title: Text(AppStrings.sshAccess)),
       body: _loading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : _installed
               ? _buildInstalledView(theme, isDark)
               : _buildNotInstalledView(theme),
@@ -141,15 +153,17 @@ class _SshScreenState extends State<SshScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.vpn_key, size: 64, color: theme.colorScheme.onSurfaceVariant),
+            Icon(Icons.vpn_key,
+                size: 64, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(
-              'OpenSSH not installed',
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              AppStrings.sshNotInstalled,
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Install the OpenSSH package first from the Packages screen.',
+              AppStrings.sshNotInstalledDesc,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -164,7 +178,7 @@ class _SshScreenState extends State<SshScreen> {
                 _refresh();
               },
               icon: const Icon(Icons.extension),
-              label: const Text('Open Packages'),
+              label: Text(AppStrings.sshOpenPackages),
             ),
           ],
         ),
@@ -179,7 +193,7 @@ class _SshScreenState extends State<SshScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         // Service control
-        _sectionHeader(theme, 'SERVICE CONTROL'),
+        _sectionHeader(theme, AppStrings.sshServiceControl),
         const SizedBox(height: 8),
         Card(
           child: Padding(
@@ -192,19 +206,25 @@ class _SshScreenState extends State<SshScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: (_running ? AppColors.statusGreen : AppColors.statusGrey)
+                        color: (_running
+                                ? AppColors.statusGreen
+                                : AppColors.statusGrey)
                             .withAlpha(25),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
                         _running ? Icons.check_circle : Icons.cancel,
-                        color: _running ? AppColors.statusGreen : AppColors.statusGrey,
+                        color: _running
+                            ? AppColors.statusGreen
+                            : AppColors.statusGrey,
                         size: 20,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      _running ? 'SSH server running' : 'SSH server stopped',
+                      _running
+                          ? AppStrings.sshServerRunning
+                          : AppStrings.sshServerStopped,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -231,9 +251,10 @@ class _SshScreenState extends State<SshScreen> {
                               ? const SizedBox(
                                   height: 20,
                                   width: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : const Text('Stop Server'),
+                              : Text(AppStrings.sshStopServer),
                         )
                       : FilledButton(
                           onPressed: _toggling ? null : _toggleSshd,
@@ -246,7 +267,7 @@ class _SshScreenState extends State<SshScreen> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text('Start Server'),
+                              : Text(AppStrings.sshStartServer),
                         ),
                 ),
               ],
@@ -256,7 +277,7 @@ class _SshScreenState extends State<SshScreen> {
         const SizedBox(height: 24),
 
         // Root password
-        _sectionHeader(theme, 'ROOT PASSWORD'),
+        _sectionHeader(theme, AppStrings.sshRootPassword),
         const SizedBox(height: 8),
         Card(
           child: Padding(
@@ -265,7 +286,7 @@ class _SshScreenState extends State<SshScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Set the root password for SSH login.',
+                  AppStrings.sshRootPasswordDesc,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -293,7 +314,7 @@ class _SshScreenState extends State<SshScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Set Password'),
+                        : Text(AppStrings.sshSetPassword),
                   ),
                 ),
               ],
@@ -304,7 +325,7 @@ class _SshScreenState extends State<SshScreen> {
         // Connection info (when running)
         if (_running) ...[
           const SizedBox(height: 24),
-          _sectionHeader(theme, 'CONNECTION INFO'),
+          _sectionHeader(theme, AppStrings.sshConnectionInfo),
           const SizedBox(height: 8),
           Card(
             child: Padding(
@@ -312,16 +333,19 @@ class _SshScreenState extends State<SshScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _infoRow(theme, 'User', 'root'),
+                  _infoRow(theme, AppStrings.isChinese ? '用户' : 'User', 'root'),
                   const Divider(height: 24),
-                  _infoRow(theme, 'Port', port),
+                  _infoRow(theme, AppStrings.isChinese ? '端口' : 'Port', port),
                   if (_ips.isNotEmpty) ...[
                     const Divider(height: 24),
-                    _infoRow(theme, 'IP Addresses', _ips.join(', ')),
+                    _infoRow(
+                        theme,
+                        AppStrings.isChinese ? 'IP 地址' : 'IP Addresses',
+                        _ips.join(', ')),
                   ],
                   const Divider(height: 24),
                   Text(
-                    'Connect from another device:',
+                    AppStrings.sshConnectFrom,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

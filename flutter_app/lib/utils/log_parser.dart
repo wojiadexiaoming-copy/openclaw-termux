@@ -1,6 +1,6 @@
 ﻿import 'package:flutter/material.dart';
-import '../app.dart';
-import '../l10n/app_strings.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/l10n/app_strings.dart';
 
 enum LogLevel { info, warn, error, success, debug, system }
 
@@ -27,10 +27,12 @@ class ParsedLog {
 class LogParser {
   static ParsedLog parse(String raw, ThemeData theme) {
     final time = _extractTime(raw);
-    final msg = _stripTime(raw).trim();
+    // Check severity tags on the original string BEFORE stripping them
+    final msgWithTags = _stripTime(raw).trim();
+    final msg = msgWithTags;
 
     // 错误级别
-    if (_isError(msg)) {
+    if (_isError(raw, msg)) {
       return ParsedLog(
         level: LogLevel.error,
         time: time,
@@ -43,7 +45,7 @@ class LogParser {
     }
 
     // 警告级别
-    if (_isWarn(msg)) {
+    if (_isWarn(raw, msg)) {
       return ParsedLog(
         level: LogLevel.warn,
         time: time,
@@ -56,7 +58,7 @@ class LogParser {
     }
 
     // 成功/健康
-    if (_isSuccess(msg)) {
+    if (_isSuccess(raw, msg)) {
       return ParsedLog(
         level: LogLevel.success,
         time: time,
@@ -68,7 +70,7 @@ class LogParser {
     }
 
     // 系统/启动
-    if (_isSystem(msg)) {
+    if (_isSystem(raw, msg)) {
       return ParsedLog(
         level: LogLevel.system,
         time: time,
@@ -110,9 +112,9 @@ class LogParser {
         .trim();
   }
 
-  static bool _isError(String msg) =>
-      msg.contains('[ERR]') ||
-      msg.contains('ERROR') ||
+  static bool _isError(String raw, String msg) =>
+      raw.contains('[ERR]') ||
+      raw.contains('ERROR') ||
       msg.contains('error') ||
       msg.contains('failed') ||
       msg.contains('Failed') ||
@@ -120,23 +122,26 @@ class LogParser {
       msg.contains('ECONNREFUSED') ||
       msg.contains('ENOENT');
 
-  static bool _isWarn(String msg) =>
-      msg.contains('[WARN]') ||
-      msg.contains('WARNING') ||
+  static bool _isWarn(String raw, String msg) =>
+      raw.contains('[WARN]') ||
+      raw.contains('WARNING') ||
       msg.contains('warn') ||
       msg.contains('deprecated');
 
-  static bool _isSuccess(String msg) =>
+  static bool _isSuccess(String raw, String msg) =>
       msg.contains('healthy') ||
       msg.contains('ready') ||
       msg.contains('started') ||
-      msg.contains('connected') ||
+      // Use word-boundary-like check: "connected" but not "disconnected"
+      (msg.toLowerCase().contains('connected') &&
+          !msg.toLowerCase().contains('disconnected') &&
+          !msg.toLowerCase().contains('not connected')) ||
       msg.contains('complete') ||
       msg.contains('success') ||
       msg.contains('Gateway is healthy') ||
       msg.contains('Running');
 
-  static bool _isSystem(String msg) =>
+  static bool _isSystem(String raw, String msg) =>
       msg.contains('Starting') ||
       msg.contains('Stopping') ||
       msg.contains('Auto-start') ||
@@ -162,7 +167,7 @@ class LogParser {
       return '权限不足：请检查应用权限设置';
     }
     if (msg.contains('port') || msg.contains('Port')) {
-      return '端口错误：18789 端口可能被占用';
+      return '端口错误：网关端口可能被占用';
     }
     if (msg.contains('memory') || msg.contains('Memory')) {
       return '内存不足：请关闭其他应用后重试';
@@ -218,8 +223,9 @@ class LogParser {
       return '获取到访问令牌，控制台已就绪';
     }
     if (msg.contains('Dashboard')) return '控制台地址已更新';
-    if (msg.contains('health') || msg.contains('Health'))
+    if (msg.contains('health') || msg.contains('Health')) {
       return '正在检查服务健康状态...';
+    }
     if (msg.contains('log') || msg.contains('Log')) return '日志记录中';
     if (msg.isEmpty) return '系统消息';
     return msg;

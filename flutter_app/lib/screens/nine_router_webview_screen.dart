@@ -1,8 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../l10n/app_strings.dart';
-import '../utils/responsive.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/utils/responsive.dart';
 
 class NineRouterWebviewScreen extends StatefulWidget {
   const NineRouterWebviewScreen({super.key});
@@ -25,13 +25,18 @@ class _NineRouterWebviewScreenState extends State<NineRouterWebviewScreen> {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(NavigationDelegate(
-        onPageStarted: (_) => setState(() {
-          _loading = true;
-          _hasError = false;
-        }),
-        onPageFinished: (_) => setState(() => _loading = false),
+        onPageStarted: (_) {
+          if (mounted)
+            setState(() {
+              _loading = true;
+              _hasError = false;
+            });
+        },
+        onPageFinished: (_) {
+          if (mounted) setState(() => _loading = false);
+        },
         onWebResourceError: (error) {
-          if (error.isForMainFrame ?? true) {
+          if ((error.isForMainFrame ?? true) && mounted) {
             setState(() {
               _loading = false;
               _hasError = true;
@@ -49,11 +54,11 @@ class _NineRouterWebviewScreenState extends State<NineRouterWebviewScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.isChinese ? '9Router 控制台' : '9Router Console'),
+        title: Text(AppStrings.nineRouterConsole),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: AppStrings.isChinese ? '刷新' : 'Refresh',
+            tooltip: AppStrings.cliProxyRefresh,
             onPressed: () {
               setState(() {
                 _loading = true;
@@ -65,8 +70,11 @@ class _NineRouterWebviewScreenState extends State<NineRouterWebviewScreen> {
           IconButton(
             icon: const Icon(Icons.open_in_browser),
             tooltip: AppStrings.openInBrowser,
-            onPressed: () => launchUrl(Uri.parse(_url),
-                mode: LaunchMode.externalApplication),
+            onPressed: () async {
+              try {
+                await launchUrl(Uri.parse(_url), mode: LaunchMode.externalApplication);
+              } catch (_) {}
+            },
           ),
         ],
       ),
@@ -82,18 +90,14 @@ class _NineRouterWebviewScreenState extends State<NineRouterWebviewScreen> {
                         color: theme.colorScheme.onSurfaceVariant),
                     const SizedBox(height: 24),
                     Text(
-                      AppStrings.isChinese
-                          ? '9Router 未运行'
-                          : '9Router is not running',
+                      AppStrings.nineRouterNotRunning,
                       style: theme.textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.w600),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      AppStrings.isChinese
-                          ? '请先在"9Router 终端"中启动服务，然后返回此页面。'
-                          : 'Please start the service in "9Router Terminal" first.',
+                      AppStrings.nineRouterNotRunningDesc,
                       style: theme.textTheme.bodyMedium
                           ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       textAlign: TextAlign.center,

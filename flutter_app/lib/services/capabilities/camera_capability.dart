@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:camera/camera.dart';
 import 'package:permission_handler/permission_handler.dart';
-import '../../models/node_frame.dart';
+import 'package:openclaw/models/node_frame.dart';
 import 'capability_handler.dart';
 
 class CameraCapability extends CapabilityHandler {

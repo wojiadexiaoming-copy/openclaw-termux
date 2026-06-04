@@ -4,6 +4,8 @@
 .pub/
 build/
 *.iml
+.flutter-plugins-dependencies
+.flutter-plugins
 
 # Android
 android/.gradle/

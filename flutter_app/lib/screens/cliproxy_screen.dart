@@ -5,11 +5,11 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:xterm/xterm.dart' as xterm;
 import 'package:flutter_pty/flutter_pty.dart' as flutter_pty;
-import '../app.dart';
-import '../l10n/app_strings.dart';
-import '../services/native_bridge.dart';
-import '../services/terminal_service.dart';
-import '../utils/responsive.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/services/native_bridge.dart';
+import 'package:openclaw/services/terminal_service.dart';
+import 'package:openclaw/utils/responsive.dart';
 import 'cliproxy_install_screen.dart';
 
 class CliProxyScreen extends StatefulWidget {
@@ -36,16 +36,24 @@ class _CliProxyScreenState extends State<CliProxyScreen> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageStarted: (_) => setState(() {
-            _loading = true;
-            _hasError = false;
-          }),
-          onPageFinished: (_) => setState(() {
-            _loading = false;
-            _isRunning = true;
-          }),
+          onPageStarted: (_) {
+            if (mounted) {
+              setState(() {
+                _loading = true;
+                _hasError = false;
+              });
+            }
+          },
+          onPageFinished: (_) {
+            if (mounted) {
+              setState(() {
+                _loading = false;
+                _isRunning = true;
+              });
+            }
+          },
           onWebResourceError: (error) {
-            if (error.isForMainFrame ?? true) {
+            if ((error.isForMainFrame ?? true) && mounted) {
               setState(() {
                 _loading = false;
                 _hasError = true;
@@ -71,9 +79,14 @@ class _CliProxyScreenState extends State<CliProxyScreen> {
   }
 
   Future<void> _startCliProxy() async {
+    if (_isStarting) return;
+    if (mounted) setState(() => _isStarting = true);
     // 跳转到 OpenClaw 终端，自动输入启动命令
     // 用户在终端里看到 9router 启动后，返回此页面点重新连接
-    if (!mounted) return;
+    if (!mounted) {
+      _isStarting = false;
+      return;
+    }
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -112,12 +125,16 @@ class _CliProxyScreenState extends State<CliProxyScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx),
+            onPressed: () {
+              Navigator.pop(ctx);
+              if (mounted) setState(() => _isStarting = false);
+            },
             child: Text(AppStrings.cancel),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
+              if (mounted) setState(() => _isStarting = false);
               // 跳转到终端并自动执行命令
               Navigator.of(context)
                   .push(
@@ -144,11 +161,9 @@ class _CliProxyScreenState extends State<CliProxyScreen> {
 
   Future<void> _stopCliProxy() async {
     try {
-      await NativeBridge.runInProot(
-        'pkill -f "9router" 2>/dev/null || true',
-        timeout: 10,
-      );
+      await NativeBridge.stopNineRouterService();
       await Future.delayed(const Duration(seconds: 1));
+      if (!mounted) return;
       setState(() {
         _isRunning = false;
         _hasError = true;
@@ -449,8 +464,10 @@ class _NineRouterTerminalScreenState extends State<_NineRouterTerminalScreen> {
       });
       _terminal.onOutput = (data) => _pty?.write(utf8.encode(data));
       _terminal.onResize = (w, h, pw, ph) => _pty?.resize(h, w);
+      if (!mounted) return;
       setState(() => _loading = false);
     } catch (e) {
+      if (!mounted) return;
       setState(() => _loading = false);
       _terminal.write('Error: $e\r\n');
     }

@@ -1,9 +1,9 @@
 ﻿import 'package:flutter/material.dart';
-import '../app.dart';
-import '../l10n/app_strings.dart';
-import '../models/ai_provider.dart';
-import '../services/provider_config_service.dart';
-import '../utils/responsive.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/models/ai_provider.dart';
+import 'package:openclaw/services/provider_config_service.dart';
+import 'package:openclaw/utils/responsive.dart';
 import 'provider_detail_screen.dart';
 
 /// Lists all AI providers with their configuration status.
@@ -56,8 +56,9 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
     final isConfigured = _providers.containsKey(provider.id);
     if (!isConfigured) return '';
     if (_activeModel != null) {
-      final isActive = provider.defaultModels.any((m) => _activeModel!.contains(m)) ||
-          _activeModel!.contains(provider.id);
+      final isActive =
+          provider.defaultModels.any((m) => _activeModel!.contains(m)) ||
+              _activeModel!.contains(provider.id);
       if (isActive) return AppStrings.active;
     }
     return AppStrings.configured;
@@ -71,7 +72,7 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(AppStrings.aiProviders)),
       body: _loading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : Responsive.constrain(
               ListView(
                 padding: const EdgeInsets.all(16),

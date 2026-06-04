@@ -1,20 +1,22 @@
-﻿import 'package:flutter/material.dart';
-import '../app.dart';
-import '../l10n/app_strings.dart';
-import '../models/ai_provider.dart';
-import '../services/provider_config_service.dart';
-import '../utils/responsive.dart';
+import 'package:flutter/material.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/models/ai_provider.dart';
+import 'package:openclaw/services/provider_config_service.dart';
+import 'package:openclaw/utils/responsive.dart';
 
 class ProviderDetailScreen extends StatefulWidget {
   final AiProvider provider;
   final String? existingApiKey;
   final String? existingModel;
+  final String? existingBaseUrl;
 
   const ProviderDetailScreen({
     super.key,
     required this.provider,
     this.existingApiKey,
     this.existingModel,
+    this.existingBaseUrl,
   });
 
   @override
@@ -51,7 +53,8 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
     _apiKeyController =
         TextEditingController(text: widget.existingApiKey ?? '');
     _customModelController = TextEditingController();
-    _baseUrlController = TextEditingController(text: widget.provider.baseUrl);
+    _baseUrlController = TextEditingController(
+        text: widget.existingBaseUrl ?? widget.provider.baseUrl);
 
     final existing =
         widget.existingModel ?? widget.provider.defaultModels.first;
@@ -84,6 +87,16 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
     if (model.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppStrings.modelEmpty)),
+      );
+      return;
+    }
+    final baseUrl = _effectiveBaseUrl;
+    if (baseUrl.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(AppStrings.isChinese
+                ? 'Base URL 不能为空'
+                : 'Base URL cannot be empty')),
       );
       return;
     }
@@ -213,7 +226,7 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
             const SizedBox(height: 24),
             // Base URL - 仅 custom 提供商可编辑，其他只读显示
             Text(
-              'Base URL',
+              AppStrings.baseUrl,
               style: theme.textTheme.titleSmall
                   ?.copyWith(fontWeight: FontWeight.w600),
             ),
@@ -222,7 +235,7 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
               controller: _baseUrlController,
               readOnly: !_isCustomProvider,
               decoration: InputDecoration(
-                hintText: 'http://127.0.0.1:18790/v1',
+                hintText: 'http://127.0.0.1:20128/v1',
                 helperText: _isCustomProvider ? AppStrings.baseUrlHelper : null,
               ),
             ),

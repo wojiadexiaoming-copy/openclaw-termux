@@ -5,6 +5,7 @@ enum SetupStep {
   installingNode,
   installingOpenClaw,
   configuringBypass,
+  installingNineRouter,
   complete,
   error,
 }
@@ -53,6 +54,8 @@ class SetupState {
         return 'Installing OpenClaw';
       case SetupStep.configuringBypass:
         return 'Configuring Bionic Bypass';
+      case SetupStep.installingNineRouter:
+        return 'Installing 9Router (CLIProxyAPI)';
       case SetupStep.complete:
         return 'Setup complete';
       case SetupStep.error:
@@ -74,12 +77,14 @@ class SetupState {
         return 4;
       case SetupStep.configuringBypass:
         return 5;
-      case SetupStep.complete:
+      case SetupStep.installingNineRouter:
         return 6;
+      case SetupStep.complete:
+        return 7;
       case SetupStep.error:
         return -1;
     }
   }
 
-  static const int totalSteps = 6;
+  static const int totalSteps = 7;
 }

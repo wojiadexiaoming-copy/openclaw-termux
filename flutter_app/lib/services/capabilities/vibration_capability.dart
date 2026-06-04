@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import '../../models/node_frame.dart';
+import 'package:openclaw/models/node_frame.dart';
 import 'capability_handler.dart';
 
 class VibrationCapability extends CapabilityHandler {

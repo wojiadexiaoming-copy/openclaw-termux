@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
-import '../../models/node_frame.dart';
+import 'package:openclaw/models/node_frame.dart';
 import 'capability_handler.dart';
 
 class SensorCapability extends CapabilityHandler {

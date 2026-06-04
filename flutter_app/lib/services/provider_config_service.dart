@@ -1,5 +1,5 @@
 import 'dart:convert';
-import '../models/ai_provider.dart';
+import 'package:openclaw/models/ai_provider.dart';
 import 'native_bridge.dart';
 
 /// Reads and writes AI provider configuration in openclaw.json.

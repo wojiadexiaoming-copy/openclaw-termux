@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../constants.dart';
+import 'package:openclaw/constants.dart';
 
 class UpdateResult {
   final String latest;

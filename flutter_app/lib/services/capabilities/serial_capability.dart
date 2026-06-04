@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:usb_serial/usb_serial.dart';
-import '../../models/node_frame.dart';
+import 'package:openclaw/models/node_frame.dart';
 import 'capability_handler.dart';
 
 class SerialCapability extends CapabilityHandler {

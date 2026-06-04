@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:xterm/xterm.dart';
 import 'package:flutter_pty/flutter_pty.dart';
-import '../l10n/app_strings.dart';
-import '../services/native_bridge.dart';
-import '../services/terminal_service.dart';
-import '../widgets/terminal_toolbar.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/services/native_bridge.dart';
+import 'package:openclaw/services/terminal_service.dart';
+import 'package:openclaw/widgets/terminal_toolbar.dart';
 
 class CliProxyInstallScreen extends StatefulWidget {
   const CliProxyInstallScreen({super.key});
@@ -108,7 +108,14 @@ class _CliProxyInstallScreenState extends State<CliProxyInstallScreen> {
 
       _pty!.exitCode.then((code) {
         _terminal.write('\r\n[Process exited with code $code]\r\n');
-        if (mounted && !_finished) setState(() => _finished = true);
+        if (mounted && !_finished) {
+          // Only mark finished (success) if sentinel was seen; non-zero exit without sentinel = failure
+          if (code != 0) {
+            setState(() => _error = 'Install failed with exit code $code');
+          } else {
+            setState(() => _finished = true);
+          }
+        }
       });
 
       _terminal.onOutput = (data) {
@@ -128,8 +135,10 @@ class _CliProxyInstallScreenState extends State<CliProxyInstallScreen> {
         _pty?.write(utf8.encode(data));
       };
       _terminal.onResize = (w, h, pw, ph) => _pty?.resize(h, w);
+      if (!mounted) return;
       setState(() => _loading = false);
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _loading = false;
         _error = 'Failed: $e';

@@ -1,19 +1,20 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../app.dart';
-import '../constants.dart';
-import '../l10n/app_strings.dart';
-import '../providers/node_provider.dart';
-import '../services/native_bridge.dart';
-import '../services/preferences_service.dart';
-import '../services/update_service.dart';
-import '../utils/responsive.dart';
+import 'package:openclaw/app.dart';
+import 'package:openclaw/constants.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/providers/node_provider.dart';
+import 'package:openclaw/services/native_bridge.dart';
+import 'package:openclaw/services/preferences_service.dart';
+import 'package:openclaw/services/update_service.dart';
+import 'package:openclaw/utils/responsive.dart';
 import 'node_screen.dart';
 import 'setup_wizard_screen.dart';
+import 'config_explorer_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -89,7 +90,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(AppStrings.settings)),
       body: _loading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : Responsive.constrain(
               ListView(
                 children: [
@@ -110,8 +111,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         : AppStrings.batteryUnrestricted),
                     leading: const Icon(Icons.battery_alert),
                     trailing: _batteryOptimized
-                        ? const Icon(Icons.warning, color: AppColors.statusAmber)
-                        : const Icon(Icons.check_circle, color: AppColors.statusGreen),
+                        ? const Icon(Icons.warning,
+                            color: AppColors.statusAmber)
+                        : const Icon(Icons.check_circle,
+                            color: AppColors.statusGreen),
                     onTap: () async {
                       await NativeBridge.requestBatteryOptimization();
                       final optimized = await NativeBridge.isBatteryOptimized();
@@ -125,8 +128,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         : AppStrings.storageNotGranted),
                     leading: const Icon(Icons.sd_storage),
                     trailing: _storageGranted
-                        ? const Icon(Icons.warning_amber, color: AppColors.statusAmber)
-                        : const Icon(Icons.warning, color: AppColors.statusAmber),
+                        ? const Icon(Icons.warning_amber,
+                            color: AppColors.statusAmber)
+                        : const Icon(Icons.warning,
+                            color: AppColors.statusAmber),
                     onTap: () async {
                       await NativeBridge.requestStoragePermission();
                       final granted = await NativeBridge.hasStoragePermission();
@@ -179,36 +184,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     leading: const Icon(Icons.storage),
                   ),
                   ListTile(
-                    title: const Text('Node.js'),
+                    title: Text(AppStrings.nodejs),
                     subtitle: Text(_status['nodeInstalled'] == true
                         ? AppStrings.installed
                         : AppStrings.notInstalled),
                     leading: const Icon(Icons.code),
                   ),
                   ListTile(
-                    title: const Text('OpenClaw'),
+                    title: Text(AppStrings.openclaw),
                     subtitle: Text(_status['openclawInstalled'] == true
                         ? AppStrings.installed
                         : AppStrings.notInstalled),
                     leading: const Icon(Icons.cloud),
                   ),
                   ListTile(
-                    title: const Text('Go (Golang)'),
-                    subtitle: Text(_goInstalled ? AppStrings.installed : AppStrings.notInstalled),
+                    title: Text(AppStrings.goLang),
+                    subtitle: Text(_goInstalled
+                        ? AppStrings.installed
+                        : AppStrings.notInstalled),
                     leading: const Icon(Icons.integration_instructions),
                   ),
                   ListTile(
-                    title: const Text('Homebrew'),
-                    subtitle: Text(_brewInstalled ? AppStrings.installed : AppStrings.notInstalled),
+                    title: Text(AppStrings.homebrew),
+                    subtitle: Text(_brewInstalled
+                        ? AppStrings.installed
+                        : AppStrings.notInstalled),
                     leading: const Icon(Icons.science),
                   ),
                   ListTile(
-                    title: const Text('OpenSSH'),
-                    subtitle: Text(_sshInstalled ? AppStrings.installed : AppStrings.notInstalled),
+                    title: Text(AppStrings.openssh),
+                    subtitle: Text(_sshInstalled
+                        ? AppStrings.installed
+                        : AppStrings.notInstalled),
                     leading: const Icon(Icons.vpn_key),
                   ),
                   const Divider(),
                   _sectionHeader(theme, AppStrings.maintenance.toUpperCase()),
+                  ListTile(
+                    title: Text(AppStrings.configExplorer),
+                    subtitle: Text(AppStrings.configExplorerSubtitle),
+                    leading: const Icon(Icons.folder_special),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ConfigExplorerScreen(),
+                      ),
+                    ),
+                  ),
                   ListTile(
                     title: Text(AppStrings.exportSnapshot),
                     subtitle: Text(AppStrings.exportSnapshotSubtitle),
@@ -236,12 +258,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const Divider(),
                   _sectionHeader(theme, AppStrings.about.toUpperCase()),
-                  const ListTile(
-                    title: Text('OpenClaw'),
+                  ListTile(
+                    title: Text(AppStrings.openclaw),
                     subtitle: Text(
-                      'AI Gateway for Android\nVersion ${AppConstants.version}',
+                      '${AppStrings.aiGatewayVersion}\n${AppStrings.isChinese ? '版本' : 'Version'} ${AppConstants.version}',
                     ),
-                    leading: Icon(Icons.info_outline),
+                    leading: const Icon(Icons.info_outline),
                     isThreeLine: true,
                   ),
                   ListTile(
@@ -308,7 +330,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _exportSnapshot() async {
     try {
-      final openclawJson = await NativeBridge.readRootfsFile('root/.openclaw/openclaw.json');
+      final openclawJson =
+          await NativeBridge.readRootfsFile('root/.openclaw/openclaw.json');
       final snapshot = {
         'version': AppConstants.version,
         'timestamp': DateTime.now().toIso8601String(),
@@ -324,7 +347,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
       final path = await _getSnapshotPath();
       final file = File(path);
-      await file.writeAsString(const JsonEncoder.withIndent('  ').convert(snapshot));
+      await file
+          .writeAsString(const JsonEncoder.withIndent('  ').convert(snapshot));
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -357,7 +381,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // Restore openclaw.json into rootfs
       final openclawConfig = snapshot['openclawConfig'] as String?;
       if (openclawConfig != null) {
-        await NativeBridge.writeRootfsFile('root/.openclaw/openclaw.json', openclawConfig);
+        await NativeBridge.writeRootfsFile(
+            'root/.openclaw/openclaw.json', openclawConfig);
       }
 
       // Restore preferences

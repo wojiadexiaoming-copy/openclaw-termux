@@ -1,5 +1,5 @@
 import 'dart:io';
-import '../models/optional_package.dart';
+import 'package:openclaw/models/optional_package.dart';
 import 'native_bridge.dart';
 
 /// Checks installation status of optional packages by looking for
@@ -21,7 +21,7 @@ class PackageService {
   }
 
   /// Check installation status for all optional packages.
-  /// Returns a map of package id â†?installed boolean.
+  /// Returns a map of package id ?installed boolean.
   static Future<Map<String, bool>> checkAllStatuses() async {
     final rootfs = await _getRootfsDir();
     final statuses = <String, bool>{};

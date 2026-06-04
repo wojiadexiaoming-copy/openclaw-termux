@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:web_socket_channel/web_socket_channel.dart';
-import '../constants.dart';
-import '../models/node_frame.dart';
+import 'package:openclaw/constants.dart';
+import 'package:openclaw/models/node_frame.dart';
 
 class NodeWsService {
   WebSocketChannel? _channel;

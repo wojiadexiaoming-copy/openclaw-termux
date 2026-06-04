@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../constants.dart';
-import '../l10n/app_strings.dart';
-import '../services/native_bridge.dart';
-import '../services/preferences_service.dart';
+import 'package:openclaw/constants.dart';
+import 'package:openclaw/l10n/app_strings.dart';
+import 'package:openclaw/services/native_bridge.dart';
+import 'package:openclaw/services/preferences_service.dart';
 import 'setup_wizard_screen.dart';
 import 'dashboard_screen.dart';
 
@@ -127,7 +127,7 @@ class _SplashScreenState extends State<SplashScreen>
           final openclawOk = status['openclawInstalled'] == true;
           final bypassOk = status['bypassInstalled'] == true;
 
-          // Core rootfs must exist â€?can't repair without it
+          // Core rootfs must exist ?can't repair without it
           if (rootfsOk && bashOk) {
             // Regenerate bionic bypass if missing
             if (!bypassOk) {
