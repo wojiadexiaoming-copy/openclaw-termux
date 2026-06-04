@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:openclaw/services/native_bridge.dart';
 import 'package:openclaw/constants.dart';
 import 'package:openclaw/l10n/app_strings.dart';
 import 'package:openclaw/providers/gateway_provider.dart';
@@ -48,6 +50,8 @@ class DashboardScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const GatewayControls(),
+              const SizedBox(height: 16),
+              const SystemResourcesCard(),
               const SizedBox(height: 20),
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 8),
@@ -272,5 +276,165 @@ class DashboardScreen extends StatelessWidget {
         },
       ),
     ];
+  }
+}
+
+class SystemResourcesCard extends StatefulWidget {
+  const SystemResourcesCard({super.key});
+
+  @override
+  State<SystemResourcesCard> createState() => _SystemResourcesCardState();
+}
+
+class _SystemResourcesCardState extends State<SystemResourcesCard> {
+  Timer? _timer;
+  double _ramPercentage = 0.0;
+  String _ramUsageText = 'Loading...';
+  int _batteryPercentage = 0;
+  double _batteryTemp = 0.0;
+  bool _isCharging = false;
+  bool _hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _updateMetrics();
+    _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
+      _updateMetrics();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _updateMetrics() async {
+    if (!mounted) return;
+    try {
+      final mem = await NativeBridge.getMemoryStatus();
+      final battery = await NativeBridge.getBatteryStatus();
+      
+      final total = mem['totalMem'] as int;
+      final used = mem['usedMem'] as int;
+      final totalGb = (total / (1024 * 1024 * 1024)).toStringAsFixed(1);
+      final usedGb = (used / (1024 * 1024 * 1024)).toStringAsFixed(1);
+      
+      if (!mounted) return;
+      setState(() {
+        _ramPercentage = (mem['percentage'] as int) / 100.0;
+        _ramUsageText = '$usedGb GB / $totalGb GB (${mem['percentage']}%)';
+        
+        _batteryPercentage = battery['percentage'] as int;
+        _batteryTemp = battery['temperatureC'] as double;
+        _isCharging = battery['isCharging'] as bool;
+        _hasError = false;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _hasError = true;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_hasError) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+    final ramColor = _ramPercentage > 0.85
+        ? theme.colorScheme.error
+        : (_ramPercentage > 0.70 ? Colors.orange : theme.colorScheme.primary);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.analytics_outlined, color: theme.colorScheme.primary, size: 20),
+                const SizedBox(width: 8),
+                Text(
+                  AppStrings.isChinese ? '系统资源状态' : 'System Resources',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            // RAM Progress
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.memory, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                    const SizedBox(width: 6),
+                    Text(
+                      AppStrings.isChinese ? '运行内存 (RAM)' : 'Memory (RAM)',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  _ramUsageText,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: ramColor,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: _ramPercentage,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                valueColor: AlwaysStoppedAnimation<Color>(ramColor),
+                minHeight: 8,
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Battery Status
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      _isCharging ? Icons.battery_charging_full : Icons.battery_std,
+                      size: 16,
+                      color: _isCharging ? Colors.green : theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      AppStrings.isChinese ? '电量 / 温度' : 'Battery / Temp',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  '$_batteryPercentage% | ${_batteryTemp.toStringAsFixed(1)}°C',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

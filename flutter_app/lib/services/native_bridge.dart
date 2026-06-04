@@ -118,6 +118,11 @@ class NativeBridge {
     return Map<String, dynamic>.from(result as Map);
   }
 
+  static Future<Map<String, dynamic>> getMemoryStatus() async {
+    final result = await _channel.invokeMethod('getMemoryStatus');
+    return Map<String, dynamic>.from(result as Map);
+  }
+
   static Future<bool> updateNodeNotification(String text) async {
     return await _channel
         .invokeMethod('updateNodeNotification', {'text': text});

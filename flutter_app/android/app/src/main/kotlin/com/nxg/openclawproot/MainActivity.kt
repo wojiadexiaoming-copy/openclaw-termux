@@ -1,5 +1,6 @@
 package com.nxg.openclawproot
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -321,6 +322,28 @@ class MainActivity : FlutterActivity() {
                         result.success(data)
                     } catch (e: Exception) {
                         result.error("BATTERY_ERROR", e.message, null)
+                    }
+                }
+                "getMemoryStatus" -> {
+                    try {
+                        val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                        val memoryInfo = ActivityManager.MemoryInfo()
+                        activityManager.getMemoryInfo(memoryInfo)
+
+                        val totalMem = memoryInfo.totalMem
+                        val availMem = memoryInfo.availMem
+                        val usedMem = totalMem - availMem
+                        val percentage = if (totalMem > 0) ((usedMem * 100.0) / totalMem).toInt() else 0
+
+                        val data = hashMapOf<String, Any>(
+                            "totalMem" to totalMem,
+                            "availMem" to availMem,
+                            "usedMem" to usedMem,
+                            "percentage" to percentage
+                        )
+                        result.success(data)
+                    } catch (e: Exception) {
+                        result.error("MEMORY_ERROR", e.message, null)
                     }
                 }
                 "setupDirs" -> {
