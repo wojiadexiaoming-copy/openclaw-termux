@@ -394,7 +394,7 @@ proot-distro login ubuntu
 apt update && apt install -y curl
 curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
 apt install -y nodejs
-npm install -g openclaw
+npm install -g openclaw@2026.5.28
 ```
 
 ### 3. Create Bionic Bypass

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:openclaw/constants.dart';
 import 'package:openclaw/models/gateway_state.dart';
+import 'package:openclaw/l10n/app_strings.dart';
 import 'native_bridge.dart';
 import 'preferences_service.dart';
 
@@ -307,6 +308,27 @@ fs.writeFileSync(p, JSON.stringify(c, null, 2));
       clearDashboardUrl: true,
       logs: [..._state.logs, _ts('[INFO] Starting gateway...')],
     ));
+
+    final filesDir = await NativeBridge.getFilesDir();
+    final openclawBin = File('$filesDir/rootfs/ubuntu/usr/local/bin/openclaw');
+    if (!openclawBin.existsSync()) {
+      _updateState(_state.copyWith(
+        status: GatewayStatus.error,
+        errorMessage: AppStrings.isChinese
+            ? 'OpenClaw 未安装。请在侧边栏打开终端，输入 npm install -g openclaw@2026.5.28 进行安装部署。'
+            : 'OpenClaw is not installed. Please open the Terminal in the sidebar and run: npm install -g openclaw@2026.5.28',
+        logs: [
+          ..._state.logs,
+          _ts('[ERROR] OpenClaw binary not found at /usr/local/bin/openclaw'),
+          _ts(AppStrings.isChinese
+              ? '[INFO] 请在应用侧边栏打开终端，并运行以下命令进行安装：'
+              : '[INFO] Please open the Terminal from the sidebar and run:'),
+          _ts('       npm install -g openclaw@2026.5.28'),
+        ],
+      ));
+      _startInProgress = false;
+      return;
+    }
 
     try {
       // Ensure directories exist ?Android may have cleared them (#40).

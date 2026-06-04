@@ -353,38 +353,15 @@ class BootstrapService {
       ));
 
       if (arch == 'aarch64') {
-        // Step 4: Install OpenClaw (80-90%)
-        final openclawBinPath = '/usr/local/bin/openclaw';
-        final isOpenClawInstalled = !nodeReinstalled && File('$rootfsDir$openclawBinPath').existsSync();
-        if (!isOpenClawInstalled) {
-          _updateSetupNotification('Copying built-in OpenClaw...', progress: 81);
-          onProgress(SetupState(
-            step: SetupStep.installingOpenClaw,
-            progress: 0.2,
-            message: AppStrings.isChinese ? '正在释放内置 OpenClaw 资产...' : 'Copying built-in OpenClaw asset...',
-          ));
-
-          Directory('$rootfsDir/tmp').createSync(recursive: true);
-          await _copyAssetToFile('assets/env/openclaw.tgz', '$rootfsDir/tmp/openclaw.tgz');
-
-          _updateSetupNotification('Installing built-in OpenClaw...', progress: 84);
-          onProgress(SetupState(
-            step: SetupStep.installingOpenClaw,
-            progress: 0.5,
-            message: AppStrings.isChinese ? '正在离线解压安装 OpenClaw...' : 'Extracting built-in OpenClaw (Offline)...',
-          ));
-
-          await NativeBridge.extractPackageTarball(
-            '$rootfsDir/tmp/openclaw.tgz',
-            'openclaw',
-          );
-        } else {
-          onProgress(SetupState(
-            step: SetupStep.installingOpenClaw,
-            progress: 1.0,
-            message: 'OpenClaw (Skipped: Already installed)',
-          ));
-        }
+        // Step 4: Skip automatic OpenClaw setup (User will install via terminal)
+        _updateSetupNotification('Skipping automatic OpenClaw setup...', progress: 85);
+        onProgress(SetupState(
+          step: SetupStep.installingOpenClaw,
+          progress: 1.0,
+          message: AppStrings.isChinese
+              ? '已跳过自动安装（请在侧边栏终端中手动运行 npm install -g openclaw@2026.5.28）'
+              : 'Skipped automatic installation (Please run: npm install -g openclaw@2026.5.28 in terminal)',
+        ));
 
         // Step 6: Install 9Router (90-100%)
         final nineRouterBinPath = '/usr/local/bin/9router';
@@ -441,30 +418,15 @@ class BootstrapService {
           timeout: 600,
         );
 
-        final openclawBinPath = '/usr/local/bin/openclaw';
-        final isOpenClawInstalled = !nodeReinstalled && File('$rootfsDir$openclawBinPath').existsSync();
-        if (!isOpenClawInstalled) {
-          _updateSetupNotification('NPM installing OpenClaw from GitHub...', progress: 85);
-          onProgress(SetupState(
-            step: SetupStep.installingOpenClaw,
-            progress: 0.5,
-            message: 'npm install -g git+https://github.com/openclaw/openclaw.git',
-          ));
-
-          final npmCli = '/usr/local/lib/node_modules/npm/bin/npm-cli.js';
-          final wrapper = '/root/.openclaw/node-wrapper.js';
-          
-          await NativeBridge.runInProot(
-            'node $wrapper $npmCli install -g git+https://github.com/openclaw/openclaw.git',
-            timeout: 1800,
-          );
-        } else {
-          onProgress(SetupState(
-            step: SetupStep.installingOpenClaw,
-            progress: 1.0,
-            message: 'OpenClaw (Skipped: Already installed)',
-          ));
-        }
+        // Step 4: Skip automatic OpenClaw setup (User will install via terminal)
+        _updateSetupNotification('Skipping automatic OpenClaw setup...', progress: 85);
+        onProgress(SetupState(
+          step: SetupStep.installingOpenClaw,
+          progress: 1.0,
+          message: AppStrings.isChinese
+              ? '已跳过自动安装（请在侧边栏终端中手动运行 npm install -g openclaw@2026.5.28）'
+              : 'Skipped automatic installation (Please run: npm install -g openclaw@2026.5.28 in terminal)',
+        ));
 
         // Step 6: Install 9Router (92-100%)
         final nineRouterBinPath = '/usr/local/bin/9router';

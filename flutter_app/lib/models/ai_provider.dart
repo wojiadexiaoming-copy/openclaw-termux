@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 /// Metadata for an AI model provider that can be configured
 /// to power the OpenClaw gateway.
@@ -133,6 +133,53 @@ class AiProvider {
     apiKeyHint: 'xai-...',
   );
 
+  static const siliconflow = AiProvider(
+    id: 'siliconflow',
+    name: 'SiliconFlow (硅基流动)',
+    description: 'High-performance LLM hosting (DeepSeek, Qwen, GLM)',
+    icon: Icons.cloud_queue,
+    color: Color(0xFF2563EB),
+    baseUrl: 'https://api.siliconflow.cn/v1',
+    defaultModels: [
+      'deepseek-ai/DeepSeek-V3',
+      'deepseek-ai/DeepSeek-R1',
+      'Qwen/Qwen2.5-Coder-32B-Instruct',
+      'Qwen/Qwen2.5-72B-Instruct',
+      'THUDM/glm-4-9b-chat',
+    ],
+    apiKeyHint: 'sk-...',
+  );
+
+  static const zhipu = AiProvider(
+    id: 'zhipu',
+    name: 'Zhipu AI (智谱)',
+    description: 'GLM series self-developed models by Zhipu AI',
+    icon: Icons.science,
+    color: Color(0xFF1E3A8A),
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    defaultModels: [
+      'glm-4-plus',
+      'glm-4-flash',
+      'glm-4v-plus',
+    ],
+    apiKeyHint: 'your-api-key',
+  );
+
+  static const moonshot = AiProvider(
+    id: 'moonshot',
+    name: 'Moonshot AI (月之暗面)',
+    description: 'Kimi chat & Moonshot models with long context',
+    icon: Icons.dark_mode,
+    color: Color(0xFFEA580C),
+    baseUrl: 'https://api.moonshot.cn/v1',
+    defaultModels: [
+      'moonshot-v1-8k',
+      'moonshot-v1-32k',
+      'moonshot-v1-128k',
+    ],
+    apiKeyHint: 'sk-...',
+  );
+
   static const custom = AiProvider(
     id: 'custom',
     name: 'Custom / CLIProxy',
@@ -157,6 +204,9 @@ class AiProvider {
     nvidia,
     deepseek,
     xai,
+    siliconflow,
+    zhipu,
+    moonshot,
     custom
   ];
 }
