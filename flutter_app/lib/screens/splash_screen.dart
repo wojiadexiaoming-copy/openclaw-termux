@@ -112,6 +112,14 @@ class _SplashScreenState extends State<SplashScreen>
       bool setupComplete;
       try {
         setupComplete = await NativeBridge.isBootstrapComplete();
+        if (setupComplete) {
+          final filesDir = await NativeBridge.getFilesDir();
+          final nineRouterInProotPath = '/usr/local/bin/9router';
+          final isNineRouterExist = File('$filesDir/rootfs/ubuntu$nineRouterInProotPath').existsSync();
+          if (!isNineRouterExist) {
+            setupComplete = false;
+          }
+        }
       } catch (_) {
         setupComplete = false;
       }
@@ -123,11 +131,10 @@ class _SplashScreenState extends State<SplashScreen>
           final status = await NativeBridge.getBootstrapStatus();
           final rootfsOk = status['rootfsExists'] == true;
           final bashOk = status['binBashExists'] == true;
-          final nodeOk = status['nodeInstalled'] == true;
-          final openclawOk = status['openclawInstalled'] == true;
+          bool nodeOk = status['nodeInstalled'] == true;
           final bypassOk = status['bypassInstalled'] == true;
 
-          // Core rootfs must exist ?can't repair without it
+          // Core rootfs must exist — can't repair without it
           if (rootfsOk && bashOk) {
             // Regenerate bionic bypass if missing
             if (!bypassOk) {
@@ -136,6 +143,7 @@ class _SplashScreenState extends State<SplashScreen>
             }
 
             // Reinstall node if binary is missing (#97)
+            bool nodeWasReinstalled = false;
             if (!nodeOk) {
               setState(() => _status = AppStrings.reinstallingNode);
               try {
@@ -146,25 +154,52 @@ class _SplashScreenState extends State<SplashScreen>
                 final dio = Dio();
                 await dio.download(nodeTarUrl, nodeTarPath);
                 await NativeBridge.extractNodeTarball(nodeTarPath);
+                nodeOk = true;
+                nodeWasReinstalled = true;
               } catch (_) {}
             }
 
-            // Reinstall openclaw if package.json is missing (#97)
-            if (!openclawOk && nodeOk) {
+            bool openclawOk = status['openclawInstalled'] == true;
+            final filesDir = await NativeBridge.getFilesDir();
+            final isNineRouterExist = File('$filesDir/rootfs/ubuntu/usr/local/bin/9router').existsSync();
+
+            // Reinstall openclaw if missing OR if Node was reinstalled (#97)
+            if ((!openclawOk || nodeWasReinstalled) && nodeOk) {
               setState(() => _status = AppStrings.reinstallingOpenClaw);
               try {
                 const wrapper = '/root/.openclaw/node-wrapper.js';
                 const nodeRun = 'node $wrapper';
                 const npmCli = '/usr/local/lib/node_modules/npm/bin/npm-cli.js';
                 await NativeBridge.runInProot(
-                  '$nodeRun $npmCli install -g openclaw',
+                  '$nodeRun $npmCli install -g git+https://github.com/openclaw/openclaw.git',
                   timeout: 1800,
                 );
                 await NativeBridge.createBinWrappers('openclaw');
               } catch (_) {}
             }
 
+            // Reinstall 9router if missing or if we just updated Node
+            if ((!isNineRouterExist || nodeWasReinstalled) && nodeOk) {
+              setState(() => _status = 'Reinstalling 9Router...');
+              try {
+                const wrapper = '/root/.openclaw/node-wrapper.js';
+                const nodeRun = 'node $wrapper';
+                const npmCli = '/usr/local/lib/node_modules/npm/bin/npm-cli.js';
+                await NativeBridge.runInProot(
+                  '$nodeRun $npmCli install -g 9router',
+                  timeout: 1800,
+                );
+                await NativeBridge.createBinWrappers('9router');
+              } catch (_) {}
+            }
+
             setupComplete = await NativeBridge.isBootstrapComplete();
+            if (setupComplete) {
+              final isNineRouterExistFinal = File('$filesDir/rootfs/ubuntu/usr/local/bin/9router').existsSync();
+              if (!isNineRouterExistFinal) {
+                setupComplete = false;
+              }
+            }
           }
         } catch (_) {}
       }

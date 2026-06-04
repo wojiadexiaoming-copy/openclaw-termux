@@ -31,7 +31,7 @@ class AppConstants {
   static const String rootfsArmhf = '${ubuntuRootfsUrl}armhf.tar.gz';
   static const String rootfsAmd64 = '${ubuntuRootfsUrl}amd64.tar.gz';
 
-  static const String nodeVersion = '22.14.0';
+  static const String nodeVersion = '22.19.0';
   static const int healthCheckIntervalMs = 5000;
   static const int maxAutoRestarts = 5;
 
@@ -53,7 +53,7 @@ class AppConstants {
   }
 
   static String getNodeTarballUrl(String arch) {
-    const nodeVer = '22.12.0';
+    const nodeVer = '22.19.0';
     final baseUrl = 'https://nodejs.org/dist/v$nodeVer/node-v$nodeVer-linux-';
     switch (arch) {
       case 'aarch64':

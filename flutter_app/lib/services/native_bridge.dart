@@ -217,4 +217,31 @@ class NativeBridge {
     return await _channel
         .invokeMethod('setRootPassword', {'password': password});
   }
+
+  static Future<bool> extractPackageTarball(String tarPath, String packageName) async {
+    return await _channel.invokeMethod('extractPackageTarball', {
+      'tarPath': tarPath,
+      'packageName': packageName,
+    });
+  }
+
+  static void Function(String step, String file, double progress)? _progressHandler;
+
+  static void setProgressHandler(void Function(String step, String file, double progress) onProgress) {
+    _progressHandler = onProgress;
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'onExtractProgress') {
+        final Map<dynamic, dynamic> args = call.arguments as Map<dynamic, dynamic>;
+        final step = args['step'] as String;
+        final file = args['file'] as String;
+        final progress = (args['progress'] as num).toDouble();
+        _progressHandler?.call(step, file, progress);
+      }
+    });
+  }
+
+  static void removeProgressHandler() {
+    _progressHandler = null;
+    _channel.setMethodCallHandler(null);
+  }
 }

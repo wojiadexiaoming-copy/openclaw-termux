@@ -78,7 +78,28 @@ class BootstrapManager(
         )
     }
 
-    fun extractRootfs(tarPath: String) {
+    private fun countTarEntries(tarPath: String, type: String): Int {
+        var count = 0
+        try {
+            FileInputStream(tarPath).use { fis ->
+                BufferedInputStream(fis, 256 * 1024).use { bis ->
+                    val isStream: InputStream = when (type) {
+                        "gzip" -> GZIPInputStream(bis)
+                        "xz" -> XZCompressorInputStream(bis)
+                        else -> bis
+                    }
+                    TarArchiveInputStream(isStream).use { tis ->
+                        while (tis.nextEntry != null) {
+                            count++
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+        return if (count == 0) 1000 else count
+    }
+
+    fun extractRootfs(tarPath: String, onProgress: (String, Double) -> Unit) {
         val rootfs = File(rootfsDir)
         // Clean up any previous failed extraction
         if (rootfs.exists()) {
@@ -86,6 +107,7 @@ class BootstrapManager(
         }
         rootfs.mkdirs()
 
+        val totalEntries = countTarEntries(tarPath, "gzip")
         // Pure Java extraction using Apache Commons Compress.
         // Two-phase approach:
         //   Phase 1: Extract directories, regular files, and hard links (as copies).
@@ -115,6 +137,9 @@ class BootstrapManager(
                                 }
 
                                 val outFile = File(rootfsDir, name)
+
+                                val pct = entryCount.toDouble() / totalEntries.toDouble()
+                                onProgress(name, pct)
 
                                 when {
                                     entry.isDirectory -> {
@@ -645,10 +670,20 @@ class BootstrapManager(
      * We extract its contents into /usr/local/ so node and npm are on PATH.
      * This bypasses the NodeSource repo (curl/gpg fail in proot).
      */
-    fun extractNodeTarball(tarPath: String) {
+    fun extractNodeTarball(tarPath: String, onProgress: (String, Double) -> Unit) {
         val destDir = File("$rootfsDir/usr/local")
         destDir.mkdirs()
 
+        // Clean up old Node/npm files to avoid stale ABI/files (#97)
+        File("$rootfsDir/usr/local/bin/node").delete()
+        File("$rootfsDir/usr/local/bin/npm").delete()
+        File("$rootfsDir/usr/local/bin/npx").delete()
+        val npmDir = File("$rootfsDir/usr/local/lib/node_modules/npm")
+        if (npmDir.exists()) {
+            deleteRecursively(npmDir)
+        }
+
+        val totalEntries = countTarEntries(tarPath, "xz")
         var entryCount = 0
         try {
             FileInputStream(tarPath).use { fis ->
@@ -673,6 +708,9 @@ class BootstrapManager(
                                 }
 
                                 val outFile = File(destDir, relPath)
+
+                                val pct = entryCount.toDouble() / totalEntries.toDouble()
+                                onProgress(relPath, pct)
 
                                 when {
                                     entry.isDirectory -> {
@@ -729,6 +767,85 @@ class BootstrapManager(
         nodeBin.setExecutable(true, false)
 
         // Clean up tarball
+        File(tarPath).delete()
+    }
+
+    fun extractPackageTarball(tarPath: String, packageName: String, onProgress: (String, Double) -> Unit) {
+        val destDir = File("$rootfsDir/usr/local/lib/node_modules/$packageName")
+        if (destDir.exists()) {
+            deleteRecursively(destDir)
+        }
+        destDir.mkdirs()
+
+        val totalEntries = countTarEntries(tarPath, "gzip")
+        var entryCount = 0
+        try {
+            FileInputStream(tarPath).use { fis ->
+                BufferedInputStream(fis, 256 * 1024).use { bis ->
+                    GZIPInputStream(bis).use { gis ->
+                        TarArchiveInputStream(gis).use { tis ->
+                            var entry: TarArchiveEntry? = tis.nextEntry
+                            while (entry != null) {
+                                entryCount++
+                                val name = entry.name
+
+                                // npm pack puts everything under "package/"
+                                // strip "package/" prefix
+                                val slashIdx = name.indexOf('/')
+                                if (slashIdx < 0 || slashIdx == name.length - 1) {
+                                    entry = tis.nextEntry
+                                    continue
+                                }
+                                val relPath = name.substring(slashIdx + 1)
+                                if (relPath.isEmpty()) {
+                                    entry = tis.nextEntry
+                                    continue
+                                }
+
+                                val outFile = File(destDir, relPath)
+
+                                val pct = entryCount.toDouble() / totalEntries.toDouble()
+                                onProgress(relPath, pct)
+
+                                when {
+                                    entry.isDirectory -> {
+                                        outFile.mkdirs()
+                                    }
+                                    entry.isSymbolicLink -> {
+                                        try {
+                                            if (outFile.exists()) outFile.delete()
+                                            outFile.parentFile?.mkdirs()
+                                            Os.symlink(entry.linkName, outFile.absolutePath)
+                                        } catch (_: Exception) {}
+                                    }
+                                    else -> {
+                                        outFile.parentFile?.mkdirs()
+                                        FileOutputStream(outFile).use { fos ->
+                                            val buf = ByteArray(65536)
+                                            var len: Int
+                                            while (tis.read(buf).also { len = it } != -1) {
+                                                fos.write(buf, 0, len)
+                                            }
+                                        }
+                                        outFile.setReadable(true, false)
+                                        outFile.setWritable(true, false)
+                                        val mode = entry.mode
+                                        if (mode and 0b001_001_001 != 0 || relPath.contains(".sh")) {
+                                            outFile.setExecutable(true, false)
+                                        }
+                                    }
+                                }
+                                entry = tis.nextEntry
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            throw RuntimeException("Package $packageName extraction failed after $entryCount entries: ${e.message}")
+        }
+
+        createBinWrappers(packageName)
         File(tarPath).delete()
     }
 
@@ -1180,32 +1297,6 @@ _cp.spawnSync = function(cmd, args, options) {
   } catch(e) {
     if (_shouldMock(e.code, cmd)) {
       return _makeFakeSyncResult(_isSideEffectCmd(cmd) ? 128 : 0);
-    }
-    throw e;
-  }
-};
-// Also patch exec/execFile which are wrappers around spawn
-const _origExecFile = _cp.execFile;
-_cp.execFile = function(file, args, options, cb) {
-  if (typeof args === 'function') { cb = args; args = []; options = {}; }
-  if (typeof options === 'function') { cb = options; options = {}; }
-  try { return _origExecFile.call(_cp, file, args, options, cb); }
-  catch(e) {
-    if (_shouldMock(e.code, file)) {
-      const code = _isSideEffectCmd(file) ? 128 : 0;
-      if (cb) cb(code ? Object.assign(new Error('spawn failed'), {code:e.code}) : null, '', '');
-      return;
-    }
-    throw e;
-  }
-};
-const _origExecFileSync = _cp.execFileSync;
-_cp.execFileSync = function(file, args, options) {
-  try { return _origExecFileSync.call(_cp, file, args, options); }
-  catch(e) {
-    if (_shouldMock(e.code, file)) {
-      if (_isSideEffectCmd(file)) throw e;
-      return Buffer.alloc(0);
     }
     throw e;
   }

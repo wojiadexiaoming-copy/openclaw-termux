@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:openclaw/app.dart';
 import 'package:openclaw/constants.dart';
@@ -7,6 +7,7 @@ import 'package:openclaw/models/setup_state.dart';
 import 'package:openclaw/models/optional_package.dart';
 import 'package:openclaw/providers/setup_provider.dart';
 import 'package:openclaw/services/package_service.dart';
+import 'package:openclaw/services/native_bridge.dart';
 import 'package:openclaw/utils/responsive.dart';
 import 'package:openclaw/widgets/progress_step.dart';
 import 'onboarding_screen.dart';
@@ -22,6 +23,21 @@ class SetupWizardScreen extends StatefulWidget {
 class _SetupWizardScreenState extends State<SetupWizardScreen> {
   bool _started = false;
   Map<String, bool> _pkgStatuses = {};
+  String _arch = '';
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      NativeBridge.getArch().then((value) {
+        if (mounted) {
+          setState(() {
+            _arch = value;
+          });
+        }
+      });
+    } catch (_) {}
+  }
 
   Future<void> _refreshPkgStatuses() async {
     final statuses = await PackageService.checkAllStatuses();
@@ -170,12 +186,46 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
   }
 
   Widget _buildSteps(SetupState state, ThemeData theme, bool isDark) {
+    final isOffline = _arch == 'aarch64';
     final steps = [
-      (1, AppStrings.downloadRootfs, SetupStep.downloadingRootfs),
-      (2, AppStrings.extractRootfs, SetupStep.extractingRootfs),
-      (3, AppStrings.installNode, SetupStep.installingNode),
-      (4, AppStrings.installOpenClaw, SetupStep.installingOpenClaw),
-      (5, AppStrings.configureBionicBypass, SetupStep.configuringBypass),
+      (
+        1,
+        isOffline
+            ? (AppStrings.isChinese ? '释放内置 Ubuntu 镜像' : 'Extract built-in Ubuntu')
+            : AppStrings.downloadRootfs,
+        SetupStep.downloadingRootfs
+      ),
+      (
+        2,
+        AppStrings.extractRootfs,
+        SetupStep.extractingRootfs
+      ),
+      (
+        3,
+        AppStrings.configureBionicBypass,
+        SetupStep.configuringBypass
+      ),
+      (
+        4,
+        isOffline
+            ? (AppStrings.isChinese ? '部署内置 Node.js 运行环境' : 'Deploy built-in Node.js')
+            : AppStrings.installNode,
+        SetupStep.installingNode
+      ),
+      (
+        5,
+        isOffline
+            ? (AppStrings.isChinese ? '安装内置 OpenClaw' : 'Install built-in OpenClaw')
+            : AppStrings.installOpenClaw,
+        SetupStep.installingOpenClaw
+      ),
+      (
+        6,
+        isOffline
+            ? (AppStrings.isChinese ? '安装内置 9Router' : 'Install built-in 9Router')
+            : (AppStrings.isChinese ? '安装 9Router' : 'Install 9Router'),
+        SetupStep.installingNineRouter
+      ),
     ];
 
     return ListView(
@@ -191,7 +241,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
           ),
         if (state.isComplete) ...[
           ProgressStep(
-            stepNumber: 6,
+            stepNumber: 7,
             label: AppStrings.setupComplete,
             isComplete: true,
           ),

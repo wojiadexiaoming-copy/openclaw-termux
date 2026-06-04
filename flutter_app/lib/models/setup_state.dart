@@ -2,9 +2,9 @@ enum SetupStep {
   checkingStatus,
   downloadingRootfs,
   extractingRootfs,
+  configuringBypass,
   installingNode,
   installingOpenClaw,
-  configuringBypass,
   installingNineRouter,
   complete,
   error,
@@ -71,11 +71,11 @@ class SetupState {
         return 1;
       case SetupStep.extractingRootfs:
         return 2;
-      case SetupStep.installingNode:
-        return 3;
-      case SetupStep.installingOpenClaw:
-        return 4;
       case SetupStep.configuringBypass:
+        return 3;
+      case SetupStep.installingNode:
+        return 4;
+      case SetupStep.installingOpenClaw:
         return 5;
       case SetupStep.installingNineRouter:
         return 6;

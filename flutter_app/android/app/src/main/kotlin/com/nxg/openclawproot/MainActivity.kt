@@ -42,6 +42,7 @@ class MainActivity : FlutterActivity() {
     private var screenCaptureResult: MethodChannel.Result? = null
     private var screenCaptureDurationMs: Long = 5000L
     private var setupDone = false
+    private var channel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -62,7 +63,9 @@ class MainActivity : FlutterActivity() {
             }.start()
         }
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
+        val methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+        this.channel = methodChannel
+        methodChannel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "getProotPath" -> {
                     result.success(processManager.getProotPath())
@@ -87,7 +90,20 @@ class MainActivity : FlutterActivity() {
                     if (tarPath != null) {
                         Thread {
                             try {
-                                bootstrapManager.extractRootfs(tarPath)
+                                var lastUpdate = 0L
+                                bootstrapManager.extractRootfs(tarPath) { file, progress ->
+                                    val now = System.currentTimeMillis()
+                                    if (now - lastUpdate > 100 || progress >= 1.0) {
+                                        lastUpdate = now
+                                        runOnUiThread {
+                                            channel?.invokeMethod("onExtractProgress", mapOf(
+                                                "step" to "rootfs",
+                                                "file" to file,
+                                                "progress" to progress
+                                            ))
+                                        }
+                                    }
+                                }
                                 runOnUiThread { result.success(true) }
                             } catch (e: Exception) {
                                 runOnUiThread { result.error("EXTRACT_ERROR", e.message, null) }
@@ -352,7 +368,20 @@ class MainActivity : FlutterActivity() {
                     if (tarPath != null) {
                         Thread {
                             try {
-                                bootstrapManager.extractNodeTarball(tarPath)
+                                var lastUpdate = 0L
+                                bootstrapManager.extractNodeTarball(tarPath) { file, progress ->
+                                    val now = System.currentTimeMillis()
+                                    if (now - lastUpdate > 100 || progress >= 1.0) {
+                                        lastUpdate = now
+                                        runOnUiThread {
+                                            channel?.invokeMethod("onExtractProgress", mapOf(
+                                                "step" to "nodejs",
+                                                "file" to file,
+                                                "progress" to progress
+                                            ))
+                                        }
+                                    }
+                                }
                                 runOnUiThread { result.success(true) }
                             } catch (e: Exception) {
                                 runOnUiThread { result.error("NODE_EXTRACT_ERROR", e.message, null) }
@@ -360,6 +389,35 @@ class MainActivity : FlutterActivity() {
                         }.start()
                     } else {
                         result.error("INVALID_ARGS", "tarPath required", null)
+                    }
+                }
+                "extractPackageTarball" -> {
+                    val tarPath = call.argument<String>("tarPath")
+                    val packageName = call.argument<String>("packageName")
+                    if (tarPath != null && packageName != null) {
+                        Thread {
+                            try {
+                                var lastUpdate = 0L
+                                bootstrapManager.extractPackageTarball(tarPath, packageName) { file, progress ->
+                                    val now = System.currentTimeMillis()
+                                    if (now - lastUpdate > 100 || progress >= 1.0) {
+                                        lastUpdate = now
+                                        runOnUiThread {
+                                            channel?.invokeMethod("onExtractProgress", mapOf(
+                                                "step" to packageName,
+                                                "file" to file,
+                                                "progress" to progress
+                                            ))
+                                        }
+                                    }
+                                }
+                                runOnUiThread { result.success(true) }
+                            } catch (e: Exception) {
+                                runOnUiThread { result.error("PACKAGE_EXTRACT_ERROR", e.message, null) }
+                            }
+                        }.start()
+                    } else {
+                        result.error("INVALID_ARGS", "tarPath and packageName required", null)
                     }
                 }
                 "createBinWrappers" -> {
