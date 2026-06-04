@@ -82,7 +82,7 @@ if (!c.models.providers) c.models.providers = {};
 c.models.providers[$providerIdJson] = {
   apiKey: $apiKeyJson,
   baseUrl: $baseUrlJson,
-  models: [{ id: $modelJson }]
+  models: [{ id: $modelJson, name: $modelJson }]
 };
 if (!c.agents) c.agents = {};
 if (!c.agents.defaults) c.agents.defaults = {};
@@ -135,7 +135,7 @@ fs.writeFileSync(p, JSON.stringify(c, null, 2));
       'apiKey': apiKey,
       'baseUrl': baseUrl,
       'models': [
-        {'id': model}
+        {'id': model, 'name': model}
       ],
     };
 
