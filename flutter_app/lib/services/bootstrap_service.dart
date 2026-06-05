@@ -132,7 +132,7 @@ class BootstrapService {
       final rootfsDir = '$filesDir/rootfs/ubuntu';
 
       // Ensure config dir + resolv.conf exist (#40)
-      const resolvContent = 'nameserver 8.8.8.8\nnameserver 8.8.4.4\n';
+      final resolvContent = AppConstants.dnsResolvContent;
       try {
         final configDir = '$filesDir/config';
         final resolvFile = File('$configDir/resolv.conf');

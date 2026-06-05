@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -91,7 +91,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       } catch (_) {}
       try {
         final filesDir = await NativeBridge.getFilesDir();
-        const resolvContent = 'nameserver 8.8.8.8\nnameserver 8.8.4.4\n';
+        final resolvContent = AppConstants.dnsResolvContent;
         final resolvFile = File('$filesDir/config/resolv.conf');
         if (!resolvFile.existsSync()) {
           Directory('$filesDir/config').createSync(recursive: true);

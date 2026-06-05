@@ -196,6 +196,10 @@ class SshForegroundService : Service() {
     }
 
     private fun getSystemDnsContent(): String {
+        val isZh = java.util.Locale.getDefault().language == "zh"
+        val cnFallbacks = "\nnameserver 223.5.5.5\nnameserver 119.29.29.29\nnameserver 180.76.76.76\nnameserver 114.114.114.114\nnameserver 223.6.6.6\n"
+        val globalFallbacks = "\nnameserver 8.8.8.8\nnameserver 8.8.4.4\n"
+
         try {
             val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             if (cm != null) {
@@ -205,12 +209,17 @@ class SshForegroundService : Service() {
                     val dnsServers = linkProps?.dnsServers
                     if (dnsServers != null && dnsServers.isNotEmpty()) {
                         val lines = dnsServers.joinToString("\n") { "nameserver ${it.hostAddress}" }
-                        return "$lines\nnameserver 8.8.8.8\n"
+                        return lines + if (isZh) cnFallbacks else globalFallbacks
                     }
                 }
             }
         } catch (_: Exception) {}
-        return "nameserver 8.8.8.8\nnameserver 8.8.4.4\n"
+
+        return if (isZh) {
+            "nameserver 223.5.5.5\nnameserver 119.29.29.29\nnameserver 180.76.76.76\nnameserver 114.114.114.114\nnameserver 223.6.6.6\n"
+        } else {
+            "nameserver 8.8.8.8\nnameserver 8.8.4.4\n"
+        }
     }
 
     private fun acquireWakeLock() {

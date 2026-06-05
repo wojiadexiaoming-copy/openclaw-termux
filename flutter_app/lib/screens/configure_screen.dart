@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:openclaw/services/native_bridge.dart';
 import 'package:openclaw/services/screenshot_service.dart';
 import 'package:openclaw/services/terminal_service.dart';
+import 'package:openclaw/constants.dart';
 import 'package:openclaw/l10n/app_strings.dart';
 import 'package:openclaw/widgets/terminal_toolbar.dart';
 
@@ -69,7 +70,7 @@ class _ConfigureScreenState extends State<ConfigureScreen> {
       } catch (_) {}
       try {
         final filesDir = await NativeBridge.getFilesDir();
-        const resolvContent = 'nameserver 8.8.8.8\nnameserver 8.8.4.4\n';
+        final resolvContent = AppConstants.dnsResolvContent;
         final resolvFile = File('$filesDir/config/resolv.conf');
         if (!resolvFile.existsSync()) {
           Directory('$filesDir/config').createSync(recursive: true);

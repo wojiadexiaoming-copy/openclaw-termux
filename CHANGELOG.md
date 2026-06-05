@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.8.8 — Dynamic Chinese DNS Fallback & System Resource Monitor
+
+### New Features
+
+- **System Resources Monitor (系统资源状态)** — Added a real-time system resources card to the main dashboard displaying active device RAM usage (Used GB / Total GB, percentage) and battery metrics (percentage, temperature, charging status).
+- **Dynamic Chinese DNS Fallback (#103)** — Automatically detects if the device locale is Chinese (`zh`) and generates `/etc/resolv.conf` using a list of major domestic public DNS servers (`223.5.5.5` AliDNS, `119.29.29.29` Tencent DNS, `180.76.76.76` Baidu DNS, `114.114.114.114` 114DNS, `223.6.6.6` AliDNS 2) as fallbacks. If one DNS fails or has high latency, the system automatic switches to the next, resolving connection delays and event loop timeouts in China.
+
+### Enhancements
+
+- **Centralized DNS Configuration** — Unified `resolv.conf` generation under a single getter `AppConstants.dnsResolvContent` in Dart and checked system locale dynamically in Kotlin natively across 13 screens and services.
+
+---
+
 ## v1.8.6 — Config Repair, Gateway Mode & Node.js Update
 
 ### Bug Fixes

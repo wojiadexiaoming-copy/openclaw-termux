@@ -1,6 +1,12 @@
+import 'package:openclaw/l10n/app_strings.dart';
+
 class AppConstants {
+  static String get dnsResolvContent => AppStrings.isChinese
+      ? 'nameserver 223.5.5.5\nnameserver 119.29.29.29\nnameserver 180.76.76.76\nnameserver 114.114.114.114\nnameserver 223.6.6.6\n'
+      : 'nameserver 8.8.8.8\nnameserver 8.8.4.4\n';
+
   static const String appName = 'OpenClaw';
-  static const String version = '1.8.7';
+  static const String version = '1.8.8';
   static const String packageName = 'com.nxg.openclawproot';
 
   /// Matches ANSI escape sequences (e.g. color codes in terminal output).

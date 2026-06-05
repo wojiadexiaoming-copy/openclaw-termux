@@ -58,7 +58,7 @@ class _SplashScreenState extends State<SplashScreen>
       // Direct Dart fallback: create resolv.conf if native calls failed (#40).
       try {
         final filesDir = await NativeBridge.getFilesDir();
-        const resolvContent = 'nameserver 8.8.8.8\nnameserver 8.8.4.4\n';
+        final resolvContent = AppConstants.dnsResolvContent;
         final configDir = '$filesDir/config';
         final resolvFile = File('$configDir/resolv.conf');
         if (!resolvFile.existsSync()) {

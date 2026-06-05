@@ -1400,6 +1400,10 @@ require('/root/.openclaw/proot-compat.js');
      * Google DNS (8.8.8.8, 8.8.4.4) if system DNS is unavailable (#60).
      */
     private fun getSystemDnsServers(): String {
+        val isZh = java.util.Locale.getDefault().language == "zh"
+        val cnFallbacks = "\nnameserver 223.5.5.5\nnameserver 119.29.29.29\nnameserver 180.76.76.76\nnameserver 114.114.114.114\nnameserver 223.6.6.6\n"
+        val globalFallbacks = "\nnameserver 8.8.8.8\nnameserver 8.8.4.4\n"
+
         try {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             if (cm != null) {
@@ -1409,13 +1413,18 @@ require('/root/.openclaw/proot-compat.js');
                     val dnsServers = linkProps?.dnsServers
                     if (dnsServers != null && dnsServers.isNotEmpty()) {
                         val lines = dnsServers.joinToString("\n") { "nameserver ${it.hostAddress}" }
-                        // Always append Google DNS as fallback
-                        return "$lines\nnameserver 8.8.8.8\n"
+                        // Append domestic or global DNS as fallback
+                        return lines + if (isZh) cnFallbacks else globalFallbacks
                     }
                 }
             }
         } catch (_: Exception) {}
-        return "nameserver 8.8.8.8\nnameserver 8.8.4.4\n"
+
+        return if (isZh) {
+            "nameserver 223.5.5.5\nnameserver 119.29.29.29\nnameserver 180.76.76.76\nnameserver 114.114.114.114\nnameserver 223.6.6.6\n"
+        } else {
+            "nameserver 8.8.8.8\nnameserver 8.8.4.4\n"
+        }
     }
 
     fun writeResolvConf() {

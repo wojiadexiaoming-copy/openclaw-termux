@@ -63,7 +63,11 @@ class ProcessManager(
      * commonProotFlags(), so resolv.conf is guaranteed for all callers.
      */
     private fun ensureResolvConf() {
-        val content = "nameserver 8.8.8.8\nnameserver 8.8.4.4\n"
+        val content = if (java.util.Locale.getDefault().language == "zh") {
+            "nameserver 223.5.5.5\nnameserver 119.29.29.29\nnameserver 180.76.76.76\nnameserver 114.114.114.114\nnameserver 223.6.6.6\n"
+        } else {
+            "nameserver 8.8.8.8\nnameserver 8.8.4.4\n"
+        }
 
         // Primary: host-side file used by --bind mount
         try {
