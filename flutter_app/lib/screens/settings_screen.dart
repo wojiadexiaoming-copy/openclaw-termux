@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -83,6 +84,79 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  void _showChildProcessLimitsDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(AppStrings.childProcessLimitsDialogTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(AppStrings.childProcessLimitsDialogContent),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceVariant,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            AppStrings.isChinese ? 'ADB 指令集' : 'ADB Commands',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.copy, size: 16),
+                            onPressed: () {
+                              Clipboard.setData(
+                                ClipboardData(text: AppStrings.adbCommandLines),
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(AppStrings.copied)),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      SelectableText(
+                        AppStrings.adbCommandLines,
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(AppStrings.done),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -120,6 +194,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       final optimized = await NativeBridge.isBatteryOptimized();
                       setState(() => _batteryOptimized = optimized);
                     },
+                  ),
+                  ListTile(
+                    title: Text(AppStrings.disableChildProcessLimitsTitle),
+                    subtitle: Text(AppStrings.disableChildProcessLimitsSubtitle),
+                    leading: const Icon(Icons.admin_panel_settings),
+                    trailing: const Icon(Icons.info_outline, color: AppColors.statusAmber),
+                    onTap: () => _showChildProcessLimitsDialog(context),
                   ),
                   ListTile(
                     title: Text(AppStrings.setupStorage),

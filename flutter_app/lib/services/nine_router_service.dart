@@ -26,7 +26,7 @@ class NineRouterService {
   bool get isRunning => _pty != null;
 
   static const _autoCommand =
-      'nohup 9router --port 20128 --no-browser --skip-update --tray > /tmp/9router.log 2>&1 & echo "9Router starting..." && sleep 2 && curl -s http://127.0.0.1:20128/ > /dev/null && echo "9Router is running on port 20128!" || echo "Starting in background, check CLIProxy console."\n';
+      'clear && echo -e "\\x1b[32m[9Router] Live logs from native background service (Press Ctrl+C for interactive shell):\\x1b[0m" && touch /tmp/9router.log && tail -n 100 -f /tmp/9router.log\n';
 
   Future<void> start({int columns = 80, int rows = 24}) async {
     if (_isStarting || isRunning) return;

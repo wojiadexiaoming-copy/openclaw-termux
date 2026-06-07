@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.content.pm.ServiceInfo
 import io.flutter.plugin.common.EventChannel
 import java.io.BufferedReader
 import java.io.File
@@ -82,7 +83,18 @@ class GatewayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, buildNotification("Starting..."))
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(NOTIFICATION_ID, buildNotification("Starting..."), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+                emitLog("[INFO] Gateway Foreground Service started with specialUse type (targetSdk=36)")
+            } else {
+                startForeground(NOTIFICATION_ID, buildNotification("Starting..."))
+                emitLog("[INFO] Gateway Foreground Service started")
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("GatewayService", "startForeground failed: ${e.message}", e)
+            emitLog("[ERROR] startForeground failed: ${e.message}")
+        }
         if (isRunning) {
             updateNotificationRunning()
             return START_STICKY

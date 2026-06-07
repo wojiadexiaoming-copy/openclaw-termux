@@ -69,6 +69,10 @@ class ProviderConfigService {
     final baseUrlJson = jsonEncode(effectiveBaseUrl);
     final modelJson = jsonEncode(model);
 
+    final prefix = '${provider.id}/';
+    final primaryModel = model.startsWith(prefix) ? model : '$prefix$model';
+    final primaryModelJson = jsonEncode(primaryModel);
+
     // Build the provider object with the model as an object containing `id`,
     // not a bare string. OpenClaw expects: models: [{ id: "model-name" }].
     // Writing a bare string causes config validation failure (#83, #88).
@@ -87,7 +91,7 @@ c.models.providers[$providerIdJson] = {
 if (!c.agents) c.agents = {};
 if (!c.agents.defaults) c.agents.defaults = {};
 if (!c.agents.defaults.model) c.agents.defaults.model = {};
-c.agents.defaults.model.primary = $modelJson;
+c.agents.defaults.model.primary = $primaryModelJson;
 if (!c.gateway) c.gateway = {};
 if (!c.gateway.mode) c.gateway.mode = "local";
 fs.mkdirSync(require("path").dirname(p), { recursive: true });
@@ -139,6 +143,9 @@ fs.writeFileSync(p, JSON.stringify(c, null, 2));
       ],
     };
 
+    final prefix = '$providerId/';
+    final primaryModel = model.startsWith(prefix) ? model : '$prefix$model';
+
     // Set active model
     config['agents'] ??= <String, dynamic>{};
     (config['agents'] as Map<String, dynamic>)['defaults'] ??=
@@ -147,7 +154,7 @@ fs.writeFileSync(p, JSON.stringify(c, null, 2));
         as Map<String, dynamic>)['model'] ??= <String, dynamic>{};
     (((config['agents'] as Map<String, dynamic>)['defaults']
             as Map<String, dynamic>)['model']
-        as Map<String, dynamic>)['primary'] = model;
+        as Map<String, dynamic>)['primary'] = primaryModel;
 
     // Ensure gateway.mode is set (#93, #90)
     config['gateway'] ??= <String, dynamic>{};
@@ -176,9 +183,10 @@ if (c.models && c.models.providers) {
   delete c.models.providers[$providerIdJson];
 }
 const known = $modelsJson;
+const providerId = $providerIdJson;
 if (c.agents && c.agents.defaults && c.agents.defaults.model) {
   const cur = c.agents.defaults.model.primary;
-  if (cur && known.some(m => cur.includes(m))) {
+  if (cur && (cur.startsWith(providerId + "/") || known.some(m => cur.includes(m)))) {
     delete c.agents.defaults.model.primary;
   }
 }

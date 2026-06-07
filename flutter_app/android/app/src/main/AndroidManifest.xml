@@ -63,32 +63,56 @@
         <service
             android:name=".GatewayService"
             android:exported="false"
-            android:foregroundServiceType="specialUse" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Running the OpenClaw gateway daemon and terminal session wrapper in the background" />
+        </service>
 
         <service
             android:name=".NineRouterService"
             android:exported="false"
-            android:foregroundServiceType="specialUse" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Running the 9Router proxy daemon to forward connection requests in the background" />
+        </service>
 
         <service
             android:name=".TerminalSessionService"
             android:exported="false"
-            android:foregroundServiceType="specialUse" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Maintaining active proot terminal session execution in the background" />
+        </service>
 
         <service
             android:name=".SetupService"
             android:exported="false"
-            android:foregroundServiceType="specialUse" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Decompressing system images and configuring terminal environment dependencies in the background" />
+        </service>
 
         <service
             android:name=".NodeForegroundService"
             android:exported="false"
-            android:foregroundServiceType="specialUse" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Managing Node.js process runtime lifecycle in the background" />
+        </service>
 
         <service
             android:name=".SshForegroundService"
             android:exported="false"
-            android:foregroundServiceType="specialUse" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Running the background SSH daemon to allow remote terminal access" />
+        </service>
 
         <service
             android:name=".ScreenCaptureService"

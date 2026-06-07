@@ -10,6 +10,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import java.io.BufferedReader
 import java.io.File
@@ -81,7 +82,15 @@ class SshForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val port = intent?.getIntExtra(EXTRA_PORT, 8022) ?: 8022
         currentPort = port
-        startForeground(NOTIFICATION_ID, buildNotification("Starting SSH on port $port..."))
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(NOTIFICATION_ID, buildNotification("Starting SSH on port $port..."), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } else {
+                startForeground(NOTIFICATION_ID, buildNotification("Starting SSH on port $port..."))
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("SshForegroundService", "startForeground failed: ${e.message}", e)
+        }
         if (isRunning) {
             updateNotification("SSH running on port $port")
             return START_STICKY

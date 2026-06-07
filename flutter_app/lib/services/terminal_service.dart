@@ -152,7 +152,7 @@ class TerminalService {
       'TMPDIR=/tmp',
       'COLUMNS=$columns',
       'LINES=$rows',
-      'NODE_OPTIONS=--require /root/.openclaw/bionic-bypass.js',
+      'NODE_OPTIONS=--require /root/.openclaw/bionic-bypass.js --max-old-space-size=512',
       '/bin/bash',
       '-l',
     ]);

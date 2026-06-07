@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.9.0 (1.0.4) — Background Stability & Model Routing Optimization
+
+### New Features
+
+- **Android 14+ Foreground Service Compliance** — Configured all background native Kotlin services to specify foreground service types (`FOREGROUND_SERVICE_TYPE_SPECIAL_USE` for gateway/9router/node/sshd/session/setup services, and `FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION` for screenshot/screencast service). Added matching `<property>` tags in `AndroidManifest.xml` for full Android 14+ compliance.
+- **Native 9Router Daemon Process Management** — Rewrote 9Router to be spawned, monitored, and auto-restarted natively in Kotlin (`NineRouterService.kt`). Redirected standard output directly to `/tmp/9router.log` to prevent buffer freezing inside Dart PTY terminal runs, while updating the Dart service to tail the native logs seamlessly.
+- **V8 / Node.js Memory GC Limit** — Added a `--max-old-space-size=512` heap memory cap to `NODE_OPTIONS` environment variables across Kotlin ProcessManager, shell configurations (`.bashrc`), and terminal sessions to force Node.js V8 garbage collector to act aggressively, avoiding background Low Memory Killer (LMK) execution.
+- **Background Restrictions (Phantom Processes) Bypass Guide** — Integrated bypass descriptions and a copyable ADB shell command tile inside settings to help users disable background child process limits (Android 12/13/14+ limits).
+
+### Bug Fixes
+
+- **AI Model Provider Routing (SiliconFlow & Slash Identifiers)** — Resolved `Unknown model: nex-agi/Nex-N2-Pro` / `deepseek-ai/DeepSeek-V3` routing crash. OpenClaw routes models based on provider prefix; we now automatically prepend the provider ID (e.g. `siliconflow/`) to `defaults.model.primary` when writing to `openclaw.json`, allowing models containing slash path names to route correctly.
+- **Provider View Recovery** — Refactored service settings to pass provider-specific configured models and baseUrls to the configuration detail page rather than the global active model, ensuring correct state selection.
+
+---
+
 ## v1.8.8 — Dynamic Chinese DNS Fallback & System Resource Monitor
 
 ### New Features

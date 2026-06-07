@@ -7,11 +7,15 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import java.io.BufferedReader
+import java.io.File
+import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -42,8 +46,16 @@ class NineRouterService : Service() {
         }
     }
 
+    private var nineRouterProcess: Process? = null
+    private var nineRouterThread: Thread? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private val handler = Handler(Looper.getMainLooper())
+    private val lock = Object()
+    @Volatile private var stopping = false
+    private var processStartTime: Long = 0
+    private var restartCount = 0
+    private val maxRestarts = 5
+
     private val healthCheckRunnable = object : Runnable {
         override fun run() {
             renewWakeLock()
@@ -60,8 +72,22 @@ class NineRouterService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, buildNotification())
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(NOTIFICATION_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+                android.util.Log.i("NineRouterService", "9Router Foreground Service started with specialUse type")
+            } else {
+                startForeground(NOTIFICATION_ID, buildNotification())
+                android.util.Log.i("NineRouterService", "9Router Foreground Service started")
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("NineRouterService", "startForeground failed: ${e.message}", e)
+        }
+
+        stopping = false
         acquireWakeLock()
+        startNineRouter()
+        
         handler.removeCallbacks(healthCheckRunnable)
         handler.postDelayed(healthCheckRunnable, HEALTH_CHECK_INTERVAL_MS)
         return START_STICKY
@@ -70,8 +96,133 @@ class NineRouterService : Service() {
     override fun onDestroy() {
         isProxyHealthy = false
         handler.removeCallbacks(healthCheckRunnable)
+        stopNineRouter()
         releaseWakeLock()
         super.onDestroy()
+    }
+
+    private fun startNineRouter() {
+        synchronized(lock) {
+            if (stopping) return
+            if (nineRouterProcess?.isAlive == true) return
+            processStartTime = System.currentTimeMillis()
+        }
+
+        nineRouterThread = Thread {
+            try {
+                val filesDir = applicationContext.filesDir.absolutePath
+                val nativeLibDir = applicationContext.applicationInfo.nativeLibraryDir
+                val pm = ProcessManager(filesDir, nativeLibDir)
+
+                // Ensure 9router log directory exists inside proot tmp
+                val logFile = File(filesDir, "rootfs/ubuntu/tmp/9router.log")
+                logFile.parentFile?.mkdirs()
+                if (logFile.exists()) {
+                    logFile.writeText("") // Clear logs on start
+                } else {
+                    logFile.createNewFile()
+                }
+
+                android.util.Log.i("NineRouterService", "Spawning native 9router process inside proot...")
+                synchronized(lock) {
+                    if (stopping) return@Thread
+                    nineRouterProcess = pm.startProotProcess("9router --port 20128 --no-browser --skip-update --tray")
+                }
+                android.util.Log.i("NineRouterService", "9router process spawned")
+
+                // Read stdout and stderr and redirect them to /tmp/9router.log
+                val proc = nineRouterProcess!!
+                val logWriter = logFile.bufferedWriter()
+
+                val stdoutThread = Thread {
+                    try {
+                        val reader = BufferedReader(InputStreamReader(proc.inputStream))
+                        var line: String?
+                        while (reader.readLine().also { line = it } != null) {
+                            val l = line ?: continue
+                            synchronized(logFile) {
+                                logWriter.write(l + "\n")
+                                logWriter.flush()
+                            }
+                            android.util.Log.d("9Router-Out", l)
+                        }
+                    } catch (_: Exception) {}
+                }
+
+                val stderrThread = Thread {
+                    try {
+                        val reader = BufferedReader(InputStreamReader(proc.errorStream))
+                        var line: String?
+                        while (reader.readLine().also { line = it } != null) {
+                            val l = line ?: continue
+                            synchronized(logFile) {
+                                logWriter.write("[ERR] " + l + "\n")
+                                logWriter.flush()
+                            }
+                            android.util.Log.e("9Router-Err", l)
+                        }
+                    } catch (_: Exception) {}
+                }
+
+                stdoutThread.start()
+                stderrThread.start()
+
+                val exitCode = proc.waitFor()
+                logWriter.close()
+                val uptimeMs = System.currentTimeMillis() - processStartTime
+                val uptimeSec = uptimeMs / 1000
+                android.util.Log.i("NineRouterService", "9router exited with code $exitCode (uptime: ${uptimeSec}s)")
+
+                if (stopping) return@Thread
+
+                if (uptimeMs > 60_000) {
+                    restartCount = 0
+                }
+
+                if (restartCount < maxRestarts) {
+                    restartCount++
+                    val delayMs = minOf(2000L * (1 shl (restartCount - 1)), 16000L)
+                    android.util.Log.i("NineRouterService", "Auto-restarting 9router in ${delayMs / 1000}s (attempt $restartCount/$maxRestarts)...")
+                    Thread.sleep(delayMs)
+                    if (!stopping) {
+                        startNineRouter()
+                    }
+                } else {
+                    android.util.Log.w("NineRouterService", "Max restarts reached. 9router stopped.")
+                }
+            } catch (e: Exception) {
+                if (!stopping) {
+                    android.util.Log.e("NineRouterService", "9router error: ${e.message}", e)
+                }
+            }
+        }.also { it.start() }
+    }
+
+    private fun stopNineRouter() {
+        val procToStop: Process?
+        synchronized(lock) {
+            stopping = true
+            restartCount = maxRestarts
+            nineRouterThread?.run {
+                interrupt()
+            }
+            nineRouterThread = null
+            procToStop = nineRouterProcess
+            nineRouterProcess = null
+        }
+        android.util.Log.i("NineRouterService", "Stopping 9router natively...")
+        procToStop?.let { proc ->
+            Thread({
+                try {
+                    proc.destroy() // SIGTERM
+                    if (!proc.waitFor(3, java.util.concurrent.TimeUnit.SECONDS)) {
+                        proc.destroyForcibly()
+                    }
+                } catch (_: Exception) {
+                    try { proc.destroyForcibly() } catch (_: Exception) {}
+                }
+            }, "9router-stop").apply { isDaemon = true }.start()
+        }
     }
 
     /** Check whether the 9router daemon is actually responding on its port. */

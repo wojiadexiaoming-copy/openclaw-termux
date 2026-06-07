@@ -117,6 +117,34 @@ class AppStrings {
       _isChinese ? '已优化（可能终止后台会话）' : 'Optimized (may kill background sessions)';
   static String get batteryUnrestricted =>
       _isChinese ? '无限制（推荐）' : 'Unrestricted (recommended)';
+
+  static String get disableChildProcessLimitsTitle =>
+      _isChinese ? '解除系统后台限制' : 'Bypass background restrictions';
+  static String get disableChildProcessLimitsSubtitle => _isChinese
+      ? 'Android 12+ 限制后台子进程数量 (Phantom)。点击查看解除步骤。'
+      : 'Android 12+ limits background child processes (Phantom). Tap to see bypass guide.';
+  static String get childProcessLimitsDialogTitle =>
+      _isChinese ? '解除 Android 12+ 子进程限制' : 'Bypass Child Process Limits';
+  static String get childProcessLimitsDialogContent => _isChinese
+      ? 'Android 12 及以上系统引入了 Phantom Process Killer (虚空进程杀手)，默认限制后台应用的子进程总数在 32 个以内，且会杀掉高 CPU 的后台进程。这会导致网关、SSH、Node/Python 等后台服务被随机强杀。\n\n'
+          '【方法 1：开发人员选项 (Android 14 及以上推荐)】\n'
+          '1. 打开手机系统设置 -> 关于手机，连续点击“版本号” 7 次以启用开发者选项。\n'
+          '2. 进入“开发者选项”（或“系统 -> 开发者选项”）。\n'
+          '3. 找到“禁用子进程限制” (Disable child process restrictions) 并开启它。\n\n'
+          '【方法 2：ADB 命令 (Android 12 / 13 或通用)】\n'
+          '开启手机的“开发者选项”和“USB 调试”，连接电脑并在命令行运行以下指令：'
+      : 'Android 12+ introduced the Phantom Process Killer, which restricts the total number of background child processes to 32 and kills high-CPU tasks. This will cause the gateway, SSH, and Node/Python daemons to be terminated unexpectedly.\n\n'
+          '[Method 1: Developer Options (Recommended for Android 14+)]\n'
+          '1. Open Settings -> About phone, tap "Build number" 7 times to enable Developer Options.\n'
+          '2. Go to Developer Options (under Settings -> System).\n'
+          '3. Find "Disable child process restrictions" and turn it on.\n\n'
+          '[Method 2: ADB Shell Command (Universal for Android 12/13/14)]\n'
+          'Enable "USB Debugging" under Developer Options, connect to a PC, and execute the following commands in terminal:';
+
+  static String get adbCommandLines =>
+      'adb shell "/system/bin/device_config set_sync_disabled_for_tests persistent"\n'
+      'adb shell "/system/bin/device_config put activity_manager max_phantom_processes 2147483647"\n'
+      'adb shell "settings put global settings_enable_monitor_phantom_procs false"';
   static String get setupStorage => _isChinese ? '存储权限' : 'Setup Storage';
   static String get storageGranted => _isChinese
       ? '已授权 — proot 可访问 /sdcard，不需要时请撤销'

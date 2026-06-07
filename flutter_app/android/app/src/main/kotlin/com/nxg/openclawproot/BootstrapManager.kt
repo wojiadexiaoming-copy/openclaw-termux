@@ -1332,7 +1332,7 @@ require('/root/.openclaw/proot-compat.js');
 
         // Patch .bashrc
         val bashrc = File("$rootfsDir/root/.bashrc")
-        val exportLine = "export NODE_OPTIONS=\"--require /root/.openclaw/bionic-bypass.js\""
+        val exportLine = "export NODE_OPTIONS=\"--require /root/.openclaw/bionic-bypass.js --max-old-space-size=512\""
 
         val existing = if (bashrc.exists()) bashrc.readText() else ""
         if (!existing.contains("bionic-bypass")) {

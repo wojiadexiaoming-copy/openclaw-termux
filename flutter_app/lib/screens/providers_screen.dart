@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:openclaw/app.dart';
 import 'package:openclaw/l10n/app_strings.dart';
 import 'package:openclaw/models/ai_provider.dart';
@@ -38,12 +38,20 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
 
   Future<void> _openProvider(AiProvider provider) async {
     final providerConfig = _providers[provider.id] as Map<String, dynamic>?;
+    final modelsList = providerConfig?['models'] as List<dynamic>?;
+    String? providerModel;
+    if (modelsList != null && modelsList.isNotEmpty) {
+      final firstModel = modelsList.first as Map<String, dynamic>?;
+      providerModel = firstModel?['id'] as String?;
+    }
+
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => ProviderDetailScreen(
           provider: provider,
           existingApiKey: providerConfig?['apiKey'] as String?,
-          existingModel: _activeModel,
+          existingModel: providerModel,
+          existingBaseUrl: providerConfig?['baseUrl'] as String?,
         ),
       ),
     );
